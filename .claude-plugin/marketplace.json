@@ -164,6 +164,22 @@
         "name": "Chaim Marcus",
         "email": "chaim@marcus-law.co.il"
       }
+    },
+    {
+      "name": "handoff-prompt",
+      "source": "./plugins/handoff-prompt",
+      "description": "חבילת חיסכון במכסה: מכינה \"הנדוף\", פרומפט פתיחה קצר ועצמאי להמשך העבודה בשיחה חדשה במקום שיחה ארוכה, עם המלצת מודל ורמת מאמץ לשלב הבא ועותק שמור בתיק. מופעלת לפי בקשה וגם ביוזמה. כוללת סקיל אחד.",
+      "category": "productivity",
+      "tags": [
+        "hebrew",
+        "handoff",
+        "context",
+        "usage"
+      ],
+      "author": {
+        "name": "Chaim Marcus",
+        "email": "chaim@marcus-law.co.il"
+      }
     }
   ]
 }
