@@ -8,6 +8,11 @@
 
 ---
 
+## [1.5.1] - 2026-11-29
+
+### תוקן
+- `write-appeal-decision` (1.2.1): ה-frontmatter לא נטען: הגרש הכפול ב-`יו"ר` סגר את מחרוזת ה-`description` באמצע, ולכן ה-YAML לא פוענח והסקיל נדחה ("SKILL.md must start with YAML frontmatter"). הגרש הוסלש (`יו\"ר`).
+
 ## [1.5.0] - 2026-11-22
 
 ### שונה
