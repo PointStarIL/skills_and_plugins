@@ -90,6 +90,15 @@ def stages_html(stages):
     return '<div class="stages">' + "".join(items) + "</div>"
 
 
+def short_name(citation):
+    """שם קצר למקור בטבלה: מראה המקום עד הצד השני ("נ'"), או עד 45 תווים."""
+    c = (citation or "").strip()
+    for sep in (" נ' ", " - "):
+        if sep in c:
+            return c.split(sep)[0].strip()
+    return c if len(c) <= 45 else c[:45] + "…"
+
+
 def source_card(s):
     label, cls = STATUS.get(s.get("status"), ("סטטוס לא ידוע", "bad"))
     badges = [f'<span class="badge {cls}">{e(label)}</span>']
@@ -143,11 +152,12 @@ def build_single(d):
         b.append("<h2>מקורות שנקראו במלואם</h2><div class='grid'>" + "".join(map(source_card, read)) + "</div>")
     if rest:
         b.append("<h2>נמצא ולא נקרא</h2><div class='grid'>" + "".join(map(source_card, rest)) + "</div>")
+    names = {s.get("id"): s.get("citation", "") for s in src if s.get("id")}
     if d.get("counter"):
         b.append("<h2>הצד השני: למה זה עלול ליפול</h2><table><tr><th>הטענה</th><th>הסיכון</th><th>מקורות</th></tr>")
         for c in d["counter"]:
             b.append(f"<tr><td>{e(c.get('claim'))}</td><td>{e(c.get('risk'))}</td>"
-                     f"<td>{e(', '.join(c.get('source_ids', [])))}</td></tr>")
+                     f"<td>{e('; '.join(short_name(names.get(i, i)) for i in c.get('source_ids', [])))}</td></tr>")
         b.append("</table>")
     for key, title in (("gaps", "פערים והמשך"), ("limits", "מגבלות")):
         if d.get(key):
@@ -209,13 +219,16 @@ def selftest():
                       "paragraph": "12", "link": "https://example.org/a", "validity": "לא בוטל"},
                      {"citation": "בג\"ץ 2/00", "status": "unread", "link": "javascript:alert(1)"}]}
     b = {"repo": "lawmate", "topic": "בדיקה", "sources": [{"citation": "ע״ע 1/00 פלוני", "status": "unread"}]}
+    a["counter"] = [{"claim": "ט", "risk": "ס", "source_ids": ["s1", "zz"]}]
+    a["sources"][0]["id"] = "s1"
     h = build_single(a)
+    assert "ע&quot;ע 1/00 פלוני" in h.split("הצד השני")[1] and ">s1<" not in h
     assert "<script>x" not in h and "&lt;script&gt;" in h, "escape"
     assert "javascript:" not in h, "קישור לא-http לא מוצג"
     assert "תוקף לא נבדק" in h and "נקרא במלואו" in h
     c = build_compare(a, b)
     assert "מופיע בשניהם (1)" in c and "רק בנבו (1)" in c and "רק ב-LawMate (0)" in c
-    print("selftest: 4 בדיקות עברו")
+    print("selftest: 5 בדיקות עברו")
     return 0
 
 
