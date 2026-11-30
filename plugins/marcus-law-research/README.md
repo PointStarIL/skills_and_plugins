@@ -36,7 +36,7 @@ marcus-law-research/
 │   ├── legal-research/
 │   │   ├── SKILL.md
 │   │   ├── references/   ui · documents · nevo-track · lawmate-track · outputs
-│   │   └── scripts/      doc_ocr.py · build_dashboard.py
+│   │   └── scripts/      doc_ocr.py · build_dashboard.py · nevo_fulltext.py
 │   ├── nevo-question-distiller/
 │   │   ├── SKILL.md
 │   │   ├── references/   templates · examples
@@ -55,6 +55,7 @@ marcus-law-research/
 ```bash
 python3 skills/legal-research/scripts/doc_ocr.py --selftest
 python3 skills/legal-research/scripts/build_dashboard.py --selftest
+python3 skills/legal-research/scripts/nevo_fulltext.py --selftest
 python3 skills/nevo-question-distiller/scripts/coverage.py --selftest
 ```
 
