@@ -123,6 +123,47 @@ class TestStructure(unittest.TestCase):
         self.assertEqual(ctx, ["פרק ט׳: ביטוח נכות", "סימן ה׳: שונות"])
 
 
+SCHEDULE_FIXTURE = """{{ח:קטע2|פרק 2|פרק שני: קביעת דרגת נכות}}
+{{ח:סעיף|27|הרכב ועדה לערעורים ומועד להגשת ערעור}}
+{{ח:תת|(א)}} נפגע רשאי לערער תוך שלושים יום.
+{{ח:קטע2|תוספת|התוספת}}
+{{ח:קטע2|תוספת חלק א|חלק א׳ – תאונות עבודה}}
+{{ח:קטע3|תוספת חלק א פרק 2|פרק שני: המערכת האורו־גניטלית}}
+{{ח:סעיף|27|עקרות}}
+{{ח:ת}} כשגורמיה אינם ברורים 30%
+"""
+
+
+class TestSchedule(unittest.TestCase):
+    """מספר שמופיע גם בגוף החוק וגם בתוספת (בדיקה מ-30.11.26: תקנה 27 מול פריט 27)."""
+
+    def setUp(self):
+        self.blocks = wikilaw.parse_structure(SCHEDULE_FIXTURE)
+        self.hits = [b for b in self.blocks if b["kind"] == "section" and b["num"] == "27"]
+
+    def test_body_section_is_not_schedule(self):
+        self.assertIsNone(wikilaw.schedule_of(self.blocks, self.hits[0]))
+
+    def test_schedule_item_is_marked(self):
+        self.assertEqual(wikilaw.schedule_of(self.blocks, self.hits[1]), "התוספת")
+
+    def test_sec_prints_body_first_and_labels_schedule(self):
+        import io, contextlib, types
+        orig = wikilaw.fetch_page
+        wikilaw.fetch_page = lambda t, r=False: {"title": "תקנות לדוגמה", "wikitext": SCHEDULE_FIXTURE,
+                                                  "url": "https://x", "timestamp": "2026-01-01", "revid": 1}
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                wikilaw.cmd_sec(types.SimpleNamespace(title="x", num="27", raw=False, refresh=False))
+            out = buf.getvalue()
+        finally:
+            wikilaw.fetch_page = orig
+        self.assertIn("1 בגוף החוק, 1 בתוספת", out)
+        self.assertLess(out.index("שלושים יום"), out.index("עקרות"))
+        self.assertIn("[פריט בתוספת, לא סעיף בגוף החוק]", out)
+
+
 class TestNormNum(unittest.TestCase):
     def test_trailing_dot_and_space(self):
         self.assertEqual(wikilaw.norm_num(" 118. "), "118")

@@ -287,9 +287,18 @@ def cmd_sec(a):
         if near:
             print("סעיפים קרובים: %s" % ", ".join(near[:30]))
         return
-    for b in hits:
+    tagged = [(b, schedule_of(blocks, b)) for b in hits]
+    tagged.sort(key=lambda x: x[1] is not None)  # גוף החוק קודם, תוספות אחר כך
+    if len(tagged) > 1:
+        n_body = sum(1 for _, sc in tagged if sc is None)
+        print("נמצאו %d התאמות למספר %s: %d בגוף החוק, %d בתוספת. גוף החוק מוצג ראשון.\n"
+              % (len(tagged), a.num, n_body, len(tagged) - n_body))
+    for b, sched in tagged:
         ctx = _context(blocks, b)
         print("== %s ==" % pg["title"])
+        if sched:
+            print("[פריט בתוספת, לא סעיף בגוף החוק]")
+            ctx = [sched] + [c for c in ctx if c != sched]
         if ctx:
             print(" > ".join(ctx))
         print()
@@ -299,6 +308,29 @@ def cmd_sec(a):
             print(render(b["wikitext"]))
         print()
         print(source_line(pg, "סעיף " + b["num"]))
+
+
+def schedule_of(blocks, target):
+    """שם התוספת שבה נמצא הבלוק, או None אם הוא בגוף החוק.
+
+    בספר החוקים הפתוח התוספת פותחת בכותרת שהעוגן שלה מתחיל ב"תוספת", וגם חלקיה
+    ("תוספת חלק א") נושאים עוגן כזה. כותרת ברמה 2 עם עוגן אחר מחזירה לגוף החוק.
+    """
+    sched = None
+    for b in blocks:
+        if b is target:
+            return sched
+        if b["kind"] != "heading" or b["level"] > 2:
+            continue
+        anchor = (b.get("anchor") or "").strip()
+        title = (b.get("title") or "").strip()
+        if re.match(r"^ה?תוספת", title):
+            sched = title
+        elif anchor.startswith("תוספת"):
+            sched = sched or title or anchor
+        elif anchor:
+            sched = None
+    return None
 
 
 def _context(blocks, target):

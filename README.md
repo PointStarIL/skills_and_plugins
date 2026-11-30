@@ -15,13 +15,21 @@ Repository זה הוא ה-marketplace הפרטי של משרד עורכי דין
 /plugin marketplace add PointStarIL/skills_and_plugins
 ```
 
-**התקנת הפלאג-אינים** (שם marketplace: `marcus-law`):
+**התקנת הפלאג-אינים** (שם marketplace: `marcus-law`, 10 חבילות):
 ```
 /plugin install marcus-law-appeal-committee@marcus-law
+/plugin install marcus-law-arnona-committee@marcus-law
+/plugin install marcus-law-research@marcus-law
+/plugin install marcus-law-caselaw@marcus-law
 /plugin install marcus-law-drafting@marcus-law
-/plugin install marcus-law-content@marcus-law
 /plugin install marcus-law-client-management@marcus-law
+/plugin install marcus-law-content@marcus-law
+/plugin install marcus-law-privacy@marcus-law
+/plugin install legal-massadit-all@marcus-law
+/plugin install handoff-prompt@marcus-law
 ```
+> `legal-massadit-all` החליפה ב-30.11.26 את `legal-db`, שנמחקה. במחשב שבו מותקנת `legal-db`, מסירים אותה
+> (`/plugin uninstall legal-db@marcus-law`) לפני ההתקנה, כדי שלא יהיו כלים כפולים לליגל.
 
 **עדכון ב-Claude Code (CLI)**:
 ```
@@ -58,7 +66,9 @@ Repository זה הוא ה-marketplace הפרטי של משרד עורכי דין
 │   ├── marcus-law-content/            מצגות, מאמרים, NotebookLM
 │   ├── marcus-law-client-management/  ארגון תיקי לקוח (סיוע משפטי)
 │   ├── marcus-law-privacy/            OCR מקומי והשחרת פרטים מזהים
-│   ├── marcus-law-research/           שליפת נוסח חוקים מספר החוקים הפתוח (ויקיטקסט)
+│   ├── marcus-law-research/           מחקר משפטי: נבו, LawMate, ספר החוקים הפתוח
+│   ├── marcus-law-caselaw/            מסד הפסיקה (Obsidian): תיעוד, ציטוט, פאנל אישור
+│   ├── legal-massadit-all/            עבודה מול תוכנת ליגל (כולל שרת Legal-Connector)
 │   ├── handoff-prompt/                הנדוף: פרומפט קצר להמשך בשיחה חדשה (חיסכון במכסה)
 │   └── _template-plugin/              תבנית להעתקה כשמוסיפים פלאג-אין חדש
 ├── scripts/                    watcher ומעבד לתיקיית upload/ (רצים בשרת)
