@@ -1,0 +1,48 @@
+{
+  "docType": "receiptDraft",
+  "office": {
+    "name": "משרד עורכי דין לדוגמה",
+    "address": "רחוב הדוגמה 1, תל אביב",
+    "phone": "03-0000000",
+    "email": "office@example.test",
+    "vatId": "000000000"
+  },
+  "customer": {
+    "name": "לקוח לדוגמה",
+    "idNum": "123456782",
+    "address": "רחוב הלקוח 5, חיפה"
+  },
+  "caseNum": "12345-01-26",
+  "caseName": "לקוח לדוגמה נ' צד שכנגד",
+  "date": "2026-11-21",
+  "number": null,
+  "lines": [
+    {
+      "description": "שכר טרחה - הליך משפטי (תשלום ראשון)",
+      "qty": 1,
+      "unitPrice": 5000,
+      "net": 5000
+    },
+    {
+      "description": "אגרת בית משפט (החזר הוצאות)",
+      "qty": 2,
+      "unitPrice": 450.5,
+      "net": 901
+    }
+  ],
+  "vatRate": 0.18,
+  "totals": {
+    "net": 5901,
+    "vat": 1062.18,
+    "exempt": 0,
+    "gross": 6963.18
+  },
+  "payments": {
+    "method": "שיק",
+    "date": "2026-11-21",
+    "amount": 6963.18,
+    "chequeNum": "123456",
+    "bank": "לאומי 10"
+  },
+  "notes": "מסמך לדוגמה בלבד - נתונים פיקטיביים."
+}

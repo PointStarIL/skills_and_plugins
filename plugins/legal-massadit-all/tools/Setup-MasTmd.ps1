@@ -4,7 +4,7 @@
    1) By a person in a terminal (asks the questions one by one):
       powershell -NoProfile -File "<...>\db-tools\Setup-MasTmd.ps1"
    2) By the assistant, AFTER the user answered the questions in the chat (no prompts), with the user's answers as parameters:
-      powershell -NoProfile -File "<...>\db-tools\Setup-MasTmd.ps1" -Auto [-Mode production|test -ConfirmTest TEST] [-LegalRoot <path>] [-UserName <name>] [-VatPercent <n>] [-EventLocation <n>] [-Keep <n>] [-BackupFolder <path>]
+      powershell -NoProfile -File "<...>\db-tools\Setup-MasTmd.ps1" -Auto [-Mode production|test -ConfirmTest TEST] [-LegalRoot <path>] [-UserName <name>] [-VatPercent <n>] [-EventLocation <n>] [-Keep <n>] [-BackupFolder <path>] [-SourceRoot <folder[;folder]>]
       Test mode is accepted only together with -ConfirmTest TEST (an explicit confirmation by the user).
   First run (no settings file yet): asks the questions one by one. Later runs: shows the current settings and lets you change any of them.
   Writes the settings to %APPDATA%\MasTmd\config.json (per Windows user, outside the project folder). The database password is the same for every Legal installation and is built into the tools (not asked).
@@ -24,7 +24,8 @@ param(
   [int]$VatPercent = -1,
   [string]$EventLocation,
   [int]$Keep = 0,
-  [string]$BackupFolder
+  [string]$BackupFolder,
+  [string]$SourceRoot           # -Auto: the local folder(s) the tools may import files from (client folders); several folders separated by ;
 )
 $script:FixedDbPassword = 'laroche'   # the Legal database password is the same for every installation
 $ErrorActionPreference = 'Stop'
@@ -69,6 +70,7 @@ $S = [ordered]@{
   EventLocationId = (Cv 'EventLocationId' ''); BackupsToKeep = [int](Cv 'BackupsToKeep' '15'); BackupDir = (Cv 'BackupDir' '')
   PasswordProtected = (Cv 'PasswordProtected' ''); Password = (Cv 'Password' '')
 }
+$S['SourceRoots'] = @(if ($cur -and $null -ne $cur.PSObject.Properties['SourceRoots'] -and $cur.SourceRoots) { @($cur.SourceRoots | ForEach-Object { "$_" } | Where-Object { $_ }) } else { @() })
 $defaultRoot = 'C:\Timin'
 if ($ListUsers) {
   $lr = if ($LegalRoot) { $LegalRoot.TrimEnd('\') } else { $S.LegalRoot }
@@ -146,6 +148,7 @@ function Save {
     SetupComplete = $true; TestMode = $S.TestMode; LegalRoot = $S.LegalRoot; DbFileName = $S.DbFileName; DocsFolder = $S.DocsFolder; DeletedFolder = $S.DeletedFolder
     User = $S.User; Vat = $S.Vat; EventLocationId = $S.EventLocationId; BackupsToKeep = $S.BackupsToKeep; BackupDir = $S.BackupDir
     PasswordProtected = $S.PasswordProtected
+    SourceRoots = @($S.SourceRoots)
   }
   if ($S.Password) { $o['Password'] = $S.Password }
   $o['TestCaseIds'] = $(if ($cur -and $cur.TestCaseIds) { @($cur.TestCaseIds) } else { @() })
@@ -163,6 +166,7 @@ function Show-Summary {
   Write-Host ("  5) VAT %             : $($S.Vat)")
   Write-Host ("  6) Event location    : " + $(if ($S.EventLocationId -ne '') { $S.EventLocationId } else { '(none)' }))
   Write-Host ("  7) Backups           : keep $($S.BackupsToKeep) in " + $(if ($S.BackupDir) { $S.BackupDir } else { '<tool folder>\backups' }))
+  Write-Host ("  8) Source folders    : " + $(if (@($S.SourceRoots).Count) { (@($S.SourceRoots) -join ' ; ') } else { '(not set - set it with -SourceRoot)' }))
 }
 if ($ShowSettings) { if ($firstRun) { Write-Host 'NO SAVED SETTINGS YET (first-time setup not done).' } else { Show-Summary }; exit 0 }
 if ($Auto) {
@@ -177,6 +181,11 @@ if ($Auto) {
   if ($ClearBackupFolder) { $S.BackupDir = '' }
   if ($Keep -gt 0) { if ($Keep -gt 200) { Fail 'Backups to keep must be between 1 and 200.' }; $S.BackupsToKeep = $Keep }
   if ($PSBoundParameters.ContainsKey('BackupFolder')) { if ($BackupFolder -and -not (Test-Path -LiteralPath $BackupFolder)) { try { New-Item -ItemType Directory -Force $BackupFolder | Out-Null } catch { Fail "Could not create the backup folder $BackupFolder" } }; $S.BackupDir = $BackupFolder }
+  if ($PSBoundParameters.ContainsKey('SourceRoot')) {
+    $sr = @($SourceRoot -split ';' | ForEach-Object { $_.Trim().TrimEnd('\') } | Where-Object { $_ })
+    foreach ($x in $sr) { if (-not (Test-Path -LiteralPath $x -PathType Container)) { Fail "Source folder not found: $x" } }
+    $S.SourceRoots = $sr
+  }
   if (-not $S.User) { Fail 'A user name is required (-UserName).' }
   if (-not (Test-Path -LiteralPath (Join-Path $S.LegalRoot $S.DbFileName))) { Fail "Database '$($S.DbFileName)' not found in $($S.LegalRoot)" }
   if (-not (Test-Path -LiteralPath (Join-Path $S.LegalRoot $S.DocsFolder))) { Fail "Documents folder '$($S.DocsFolder)' not found in $($S.LegalRoot)" }

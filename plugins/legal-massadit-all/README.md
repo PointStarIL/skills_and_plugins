@@ -1,9 +1,9 @@
 # Legal-Massadit-All – פלאגין לעבודה עם ליגל מתוך Claude
 
-> **גרסת קובץ אחד (ניסוי) – Legal-Massadit-All 1.0.3.** זו גרסה נפרדת של הפלאגין: חבילת התוסף Legal-Connector.mcpb כלולה בתוכה (לפי התיעוד: mcpServers ב-plugin.json מצביע על קובץ .mcpb), ולכן **מעלים קובץ אחד בלבד**. **אל תתקין אותה יחד עם התוסף או עם הפלאגין הרגיל Legal-Massadit** (ייווצרו כלים כפולים). הכלים נקראים כאן $(mcp__plugin_legal-massadit-all_Legal-Connector__)legal_read, legal_preview, legal_apply, legal_setup_status, legal_list_users, legal_setup_apply; הפקודה היא /legal-massadit-all:legal-setup. לפי התיעוד, שרת MCP של פלאגין נטען בשיחות שרצות על המחשב (לשונית Code עם סביבה Local, ו-Cowork מקומי), ולא בשיחות ענן. אם הוא לא נטען, ב-Claude Code אפשר לבדוק עם /mcp. בכל מקום בהמשך שכתוב "התוסף" או "Legal-Connector" – הכוונה לשרת הפנימי של הפלאגין הזה; סעיפי ההתקנה של ה-.mcpb לא רלוונטיים.
+> **גרסת קובץ אחד (ניסוי) – Legal-Massadit-All.** זו גרסה נפרדת של הפלאגין: חבילת התוסף Legal-Connector.mcpb כלולה בתוכה (לפי התיעוד: mcpServers ב-plugin.json מצביע על קובץ .mcpb), ולכן **מעלים קובץ אחד בלבד**. **אל תתקין אותה יחד עם התוסף או עם הפלאגין הרגיל Legal-Massadit** (ייווצרו כלים כפולים). הכלים נקראים כאן $(mcp__plugin_legal-massadit-all_Legal-Connector__)legal_read, legal_preview, legal_apply, legal_setup_status, legal_list_users, legal_setup_apply; הפקודה היא /legal-massadit-all:legal-setup. לפי התיעוד, שרת MCP של פלאגין נטען בשיחות שרצות על המחשב (לשונית Code עם סביבה Local, ו-Cowork מקומי), ולא בשיחות ענן. אם הוא לא נטען, ב-Claude Code אפשר לבדוק עם /mcp. בכל מקום בהמשך שכתוב "התוסף" או "Legal-Connector" – הכוונה לשרת הפנימי של הפלאגין הזה; סעיפי ההתקנה של ה-.mcpb לא רלוונטיים.
 
 
-**גרסה 1.0.3** · **English summary:** a Claude plugin (skills + setup wizard) that, together with the **Legal-Connector** Claude Desktop extension (the tools), lets Claude work with the Legal (ליגל) law-office case-management software through its Access database and document folders: open clients and cases, add calendar events, manage documents and sub-folders, change case status. Every write is previewed first, needs your explicit approval, is backed up automatically and is verified afterwards. Windows only. Unofficial – not made or supported by the Legal vendor.
+**English summary:** a Claude plugin (skills + setup wizard) that, together with the **Legal-Connector** Claude Desktop extension (the tools), lets Claude work with the Legal (ליגל) law-office case-management software through its Access database and document folders: open clients and cases, add calendar events, manage documents and sub-folders, change case status. Every write is previewed first, needs your explicit approval, is backed up automatically and is verified afterwards. Windows only. Unofficial – not made or supported by the Legal vendor.
 
 ---
 
@@ -14,13 +14,16 @@
 כשאתה אומר לקלוד "תיצור בליגל…", "תכתוב לליגל…" או "תבדוק בליגל…" הכוונה לעבודה דרך המערכת הזאת.
 
 **מה אפשר לבקש:**
-- **תיקים ולקוחות:** חיפוש לקוח ותיק; פתיחת לקוח חדש ותיק חדש (נזיקין כללי, פלת"ד, ביטוח לאומי, תאונת דרכים עבודה, תיק כללי).
+- **פרטי לקוחות:** קריאת **כל** שדות הלקוח, עריכה והוספת פרטים (טלפונים, כתובת, דוא"ל, ת.ז., תאריכי לידה/נישואין, הורים, בן/בת זוג, מקצוע, הערות ועוד), ניקוי שדה, ויצירת לקוח/איש קשר/עו"ד/חברת ביטוח בלי תיק. כל שינוי מוצג כ"לפני ← אחרי" ודורש אישור. שינוי שם לקוח דורש אישור נפרד, ושמות התיקים והתיקיות הקיימים אינם מתעדכנים. פתיחת לקוח חדש ותיק חדש (נזיקין כללי, פלת"ד, ביטוח לאומי, תאונת דרכים עבודה, תיק כללי).
 - **תיקיות משנה:** יצירה (גם תיקייה בתוך תיקייה) ושינוי שם.
-- **מסמכים:** הוספה, נרמול שם (גם התיאור וגם שם הקובץ), העברה בין תיקיות, מחיקה (הקובץ עובר ל-`DeletedFiles` כמו בליגל).
+- **מסמכים:** הוספה (בכל סוג מסמך מהקטלוג), נרמול שם (התיאור ושם הקובץ משתנים יחד, כי שם הקובץ הוא `<ActID><תיאור>`), שינוי סוג של מסמך קיים, העברה בין תיקיות, מחיקה (הקובץ עובר ל-`DeletedFiles` כמו בליגל). **גרסאות מסמך:** יצירת גרסה חדשה כמו בתיבת הגרסאות של ליגל (המסמך הקודם הופך לסוג "גירסת מסמך", נשמר קישור ועותק בתיקיית `VerFiles`), ואיחוד שני מסמכים קיימים (למשל docx ו-pdf) כגרסאות בלי למחוק כלום. מחיקת מסמך שנמצא בשרשרת גרסאות נחסמת.
+- **קריאה:** שאילתת `SELECT` אחת לקריאה בלבד על המסד (הכלי חוסם מילות כתיבה, עמודות סיסמה ופונקציות לא מוכרות), וקטלוג סוגי האירועים והמסמכים המלא (`ListAllKinds`).
 - **יומן ואירועים:** פגישה, קדם, דיון, תזכורת, משימה, שיחת טלפון, תרשומת, הערכת נזק, ומחיקה שלהם.
 - **סטטוס ותיק פתוח/סגור:** שינוי סטטוס, סגירה (סטטוס "סגור" + תאריך סגירה), פתיחה מחדש, יצירת סטטוס חדש (קודם בודקים אם יש דומה).
 
-**מה המערכת לא עושה (בכוונה):** חשבוניות, תשלומים והנהלת חשבונות; הוצאה לפועל; עריכת פרטים אישיים של לקוחות; עריכת מודלי תהליך וכללי אוטומציה. בקשות כאלה Claude יסרב להן ויגיד שהן מחוץ למערכת.
+**הנהלת חשבונות:** דוחות וקריאה (חייבים, תזרים, הכנסות, מע"מ, פקדונות, אמצעי תשלום, שיקים דחויים, שכ"ט לפי תיק, יומן, כרטסת, בקרה), כרטסת לקוח ומצב חשבון של תיק, ויצירת **טיוטות** (חשבונית מס, חשבונית מס/קבלה, קבלה, קבלת פקדון, זיכוי) וחשבון עסקה. הפקת המסמך, המספור, החתימה האלקטרונית ושורות היומן נעשים בליגל עצמו, והכלי לא עורך ולא מוחק מסמך שהופק. ראו את ה-skill `legal-accounting`.
+
+**מה המערכת לא עושה (בכוונה):** הפקה של מסמכי מס, שחרור כספים מפקדון, הוצאה לפועל; עריכת מודלי תהליך וכללי אוטומציה. בקשות כאלה Claude יסרב להן ויגיד שהן מחוץ למערכת.
 
 ## 2. שני חלקים – ומה כל אחד עושה
 

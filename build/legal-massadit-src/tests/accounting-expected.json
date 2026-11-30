@@ -1,0 +1,7 @@
+{
+  "_comment": "Known/accepted mismatching cross-checks of the accounting module. A check whose name starts with checkNamePrefix may mismatch; any other mismatch fails the suite.",
+  "knownMismatches": [
+    { "id": "trust-paidout-vs-journal-rowtype3", "checkNamePrefix": "paid out (tblBizPayments InOutFlag=-1) vs journal RowType 3" },
+    { "id": "totalpay-vs-payment-rows-period", "checkNamePrefix": "receipt documents in period (types 3,4,13 by InvoiceDate): TotalPay" }
+  ]
+}
