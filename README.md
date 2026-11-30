@@ -68,7 +68,7 @@ Repository זה הוא ה-marketplace הפרטי של משרד עורכי דין
 │   ├── marcus-law-privacy/            OCR מקומי והשחרת פרטים מזהים
 │   ├── marcus-law-research/           מחקר משפטי: נבו, LawMate, ספר החוקים הפתוח
 │   ├── marcus-law-caselaw/            מסד הפסיקה (Obsidian): תיעוד, ציטוט, פאנל אישור
-│   ├── legal-massadit-all/            עבודה מול תוכנת ליגל (כולל שרת Legal-Connector)
+│   ├── legal-massadit-all/            עבודה מול תוכנת ליגל: 3 סקיילים (כולל שרת Legal-Connector)
 │   ├── handoff-prompt/                הנדוף: פרומפט קצר להמשך בשיחה חדשה (חיסכון במכסה)
 │   └── _template-plugin/              תבנית להעתקה כשמוסיפים פלאג-אין חדש
 ├── scripts/                    watcher ומעבד לתיקיית upload/ (רצים בשרת)

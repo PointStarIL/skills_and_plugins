@@ -1,0 +1,14 @@
+# local data, databases, backups, logs and settings never go to the repository
+work/
+backups/
+dist/
+*.mdb
+*.ldb
+*.ldi
+*.log
+write-log.jsonl
+acc-write-log.jsonl
+test-data-log.json
+config.json
+tools/plans/
+tests/last-run.md

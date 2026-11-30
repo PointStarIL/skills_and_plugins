@@ -1,0 +1,45 @@
+{
+  "docType": "depositReceiptDraft",
+  "office": {
+    "name": "משרד עורכי דין לדוגמה",
+    "address": "רחוב הדוגמה 1, תל אביב",
+    "phone": "03-0000000",
+    "email": "office@example.test",
+    "vatId": "000000000"
+  },
+  "customer": {
+    "name": "לקוח לדוגמה",
+    "idNum": "123456782",
+    "address": "רחוב הלקוח 5, חיפה"
+  },
+  "caseNum": "12345-01-26",
+  "caseName": "לקוח לדוגמה נ' צד שכנגד",
+  "date": "2026-11-21",
+  "number": null,
+  "lines": [
+    {
+      "description": "הפקדת כספי פקדון בנאמנות",
+      "qty": 1,
+      "unitPrice": 20000,
+      "net": 20000,
+      "vatExempt": true
+    }
+  ],
+  "vatRate": 0.18,
+  "totals": {
+    "net": 0,
+    "vat": 0,
+    "exempt": 20000,
+    "gross": 20000
+  },
+  "payments": [
+    {
+      "method": "העברה בנקאית",
+      "date": "2026-11-20",
+      "amount": 20000,
+      "chequeNum": "",
+      "bank": "פועלים 12"
+    }
+  ],
+  "notes": "מסמך לדוגמה בלבד - נתונים פיקטיביים."
+}
