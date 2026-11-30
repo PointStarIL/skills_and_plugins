@@ -12,18 +12,25 @@
   save    - שומר מסמך לתיקיית התיק: שורת מראה מקום, שורת קישור ומקור, ואז הטקסט
             כפי שהתקבל. קובץ קיים לא נדרס. מאמת שהטקסט נכתב במלואו.
   hits    - מסכם תוצאות search_legal_context: מסמך ייחודי, ערכאה, תאריך, מספר קטעים.
+  verify  - כשהטקסט הוצג ישירות ונכתב לקובץ בידי Claude: בודק שהקובץ מתחיל ונגמר
+            במחרוזות שהועתקו מתחילת הפלט ומסופו, ושאורכו סביר. אינו מוכיח שאין שגיאה
+            באמצע, ולכן הקובץ מסומן בשורת מקור "הועתק מפלט מוצג".
 
 שימוש:
   python nevo_fulltext.py split <tool-result-file> --out <dir>
   python nevo_fulltext.py chunks <txt> [--size N]
   python nevo_fulltext.py show <txt> <n> [--size N]
-  python nevo_fulltext.py save <txt> --cite "<מראה מקום>" --link <url> --date <D.M.YY> --out <path>
+  python nevo_fulltext.py save <txt> --cite "<מראה מקום>" --link <url> --date <D.M.YY> --out <path> [--note "<הערה>"]
   python nevo_fulltext.py hits <tool-result-file>
+  python nevo_fulltext.py verify <txt> --head "<תחילת הטקסט>" --tail "<סוף הטקסט>" [--min-chars N]
   python nevo_fulltext.py --selftest
 """
+import contextlib
+import io
 import json
 import os
 import sys
+import tempfile
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -96,14 +103,14 @@ def cmd_show(p, n, size):
     return 0
 
 
-def cmd_save(p, cite, link, date, out):
+def cmd_save(p, cite, link, date, out, note=""):
     if os.path.exists(out):
         print(f"כבר היה בתיקייה: {out}")
         return 0
     text = read_txt(p)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(f"{cite}\n{link} | נבו (קונקטור), נשלף {date}\n\n{text}")
+        f.write(f"{cite}\n{link} | נבו (קונקטור), נשלף {date}{' | ' + note if note else ''}\n\n{text}")
     body = read_txt(out)
     ok = body.endswith(text) and len(text) > 0
     size = os.path.getsize(out)
@@ -125,6 +132,22 @@ def cmd_hits(path):
     for r in seen.values():
         print(f"[{r['kind']}] {r['name']} | {r['court']} {r['date']} | {r['chunks']} קטעים | id: {r['first_id']}")
     print(f"סה\"כ {len(seen)} מקורות ייחודיים")
+    return 0
+
+
+def cmd_verify(p, head, tail, min_chars):
+    t = read_txt(p).strip()
+    problems = []
+    if not t.startswith(head.strip()):
+        problems.append("תחילת הקובץ אינה תואמת לתחילת הפלט")
+    if not t.endswith(tail.strip()):
+        problems.append("סוף הקובץ אינו תואם לסוף הפלט (ייתכן שנקטע)")
+    if len(t) < min_chars:
+        problems.append(f"הקובץ קצר מ-{min_chars} תווים ({len(t)})")
+    if problems:
+        print("נכשל: " + "; ".join(problems))
+        return 1
+    print(f"עבר: {len(t)} תווים, תחילה וסוף תואמים")
     return 0
 
 
@@ -163,7 +186,15 @@ def selftest():
         with contextlib.redirect_stdout(buf):
             cmd_hits(hits)
         assert "2 קטעים" in buf.getvalue() and "סה\"כ 1" in buf.getvalue()
-    print("selftest: 5 בדיקות עברו")
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "v.txt")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("ראשית הטקסט " + "ב" * 3000 + " ניתן היום")
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert cmd_verify(p, "ראשית הטקסט", "ניתן היום", 2000) == 0
+            assert cmd_verify(p, "ראשית הטקסט", "חתימות השופטים", 2000) == 1
+            assert cmd_verify(p, "ראשית", "ניתן היום", 9000) == 1
+    print("selftest: 6 בדיקות עברו")
     return 0
 
 
@@ -196,8 +227,14 @@ def main(argv):
         return cmd_show(args[0], int(args[1]), size)
     elif cmd == "save":
         cite, link, date, out = opt(args, "--cite"), opt(args, "--link"), opt(args, "--date"), opt(args, "--out")
+        note = opt(args, "--note", "")
         if all([cite, link, date, out]) and len(args) == 1:
-            return cmd_save(args[0], cite, link, date, out)
+            return cmd_save(args[0], cite, link, date, out, note)
+    elif cmd == "verify":
+        head, tail = opt(args, "--head"), opt(args, "--tail")
+        mc = int(opt(args, "--min-chars", 2048))
+        if head and tail and len(args) == 1:
+            return cmd_verify(args[0], head, tail, mc)
     elif cmd == "hits" and len(args) == 1:
         return cmd_hits(args[0])
     print(__doc__)
