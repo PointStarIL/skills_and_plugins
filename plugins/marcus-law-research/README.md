@@ -1,47 +1,64 @@
 # marcus-law-research
 
-חבילת מחקר משפטי ממקורות ראשוניים. כוללת סקיל אחד.
+חבילת מחקר משפטי דרך הקונקטורים בלבד: נבו, LawMate וספר החוקים הפתוח.
 
 ## סקיילים בחבילה
 
-- `search-open-law-book` — חיבור ישיר ל[ספר החוקים הפתוח](https://he.wikisource.org/wiki/ספר_החוקים_הפתוח) בוויקיטקסט העברי, לשליפת נוסח מדויק של חוקים ותקנות ישראליים. כל שליפה חוזרת עם מראה מקום, מספר גרסה ותאריך גרסה.
+| סקיל | תפקיד | מתי הוא נטען |
+|---|---|---|
+| `legal-research` | **דלת הכניסה.** מנהל כל מחקר משפטי מהקליטה ועד הפלט, ומפעיל את שני האחרים כשלבים. המריץ היחיד של חיפוש בנבו וב-LawMate. | כל בקשת מחקר: "חפש פסיקה", "מה הדין לגבי", "תבדוק בנבו", "יש לי תיק, מה לבדוק" |
+| `nevo-question-distiller` | מזקק שאלות מחקר ממסמכי תיק: קריאה של 100% מהתיק, מפת סוגיות, שאלה בשני ניסוחים, אישור אחת אחת. לא מחפש. | כשלב 3 של `legal-research` כשיש מסמכי תיק, או לבד: "שאלות לנבו", "מה לשאול את נבו" |
+| `search-open-law-book` | נוסח מדויק של סעיף חוק או תקנה, עם מראה מקום ותאריך גרסה. | "מה אומר סעיף", "נוסח התקנות", וגם מתוך `legal-research` כשהתשובה תלויה בנוסח |
 
-## למה זה קיים
+**לא צריך לזכור שמות סקיילים.** Claude טוען סקיל לפי התיאור שלו, וכל בקשת מחקר מגיעה ל-`legal-research`, ששואל בחלון בחירה מה המשימה. כניסה מפורשת: `/marcus-law-research:legal-research`.
 
-ציטוט לשון חוק מזיכרון המודל הוא מקור עיקרי להזיות בעבודה משפטית. הסקיל הזה הופך את החקיקה למקור טקסטואלי נשלף: המודל מריץ שאילתה מול ה-API של ויקיטקסט ומצטט מהפלט, לא מהזיכרון. הכלל הזה כתוב בגוף ה-`SKILL.md` ואוכף את עצמו בזמן השימוש.
+## איך עובד מחקר (legal-research)
+
+```
+קליטה → מסמכים → שאלות → חיפוש → קריאה ואימות → הצד השני → פלט → השוואה
+```
+
+- **קליטה:** חלון שאלה: באיזה מאגר (נבו / LawMate / שניהם), מה המשימה, את מי מייצגים, מה המטרה. ואחריו: "מה רק אתה יודע?".
+- **מאגרים בנפרד:** כל מאגר רץ כמסלול שלם דרך הקונקטור שלו, ונשמר בקבצים משלו. כשנבחרו שניהם, בסוף מוצעת השוואה.
+- **מסמכים:** בדיקת סריקה, OCR ב-Mistral קודם, ו-OCR מקומי רק אחרי אזהרה ואישור. עמוד כמעט ריק הוא המרה שנכשלה.
+- **קריאה:** מקור מוצג רק אחרי קריאת הטקסט המלא שלו, עם קישור, ציטוט ומספר פסקה, ובדיקת תוקף. ב-LawMate אין שליפת טקסט מלא, ולכן המקורות שם מסומנים "לא נקרא במלואו".
+- **הצד השני:** לכל טענה מרכזית, "למה היא עלולה ליפול".
+- **פלט:** לוח תוצאות HTML, קובץ מקורות, טקסט מלא (נבו), ומסמך מחקר DOCX שנבנה מראשי פרקים מאושרים ועובר בדיקה עצמית.
+
+הממשק: רשימת שלבים שמסומנת בזמן אמת, וחלונות שאלה בכל נקודת אישור. פירוט ב-`skills/legal-research/references/ui.md`.
 
 ## מבנה
 
 ```
 marcus-law-research/
-├── .claude-plugin/
-│   └── plugin.json
+├── .claude-plugin/plugin.json
 ├── skills/
+│   ├── legal-research/
+│   │   ├── SKILL.md
+│   │   ├── references/   ui · documents · nevo-track · lawmate-track · outputs
+│   │   └── scripts/      doc_ocr.py · build_dashboard.py
+│   ├── nevo-question-distiller/
+│   │   ├── SKILL.md
+│   │   ├── references/   templates · examples
+│   │   └── scripts/      coverage.py
 │   └── search-open-law-book/
 │       ├── SKILL.md
-│       ├── CHANGELOG.md
-│       ├── scripts/
-│       │   └── wikilaw.py
-│       └── tests/
-│           └── test_wikilaw.py
+│       ├── scripts/      wikilaw.py
+│       └── tests/        test_wikilaw.py
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
 
-## רישום ב-marketplace
+## בדיקות
 
-להוסיף ל-`marketplace.json` ברמת הריפו:
-
-```json
-{
-  "name": "marcus-law-research",
-  "source": "./plugins/marcus-law-research",
-  "description": "חבילת מחקר משפטי ממקורות ראשוניים: שליפת נוסח חוקים ותקנות מספר החוקים הפתוח."
-}
+```bash
+python3 skills/legal-research/scripts/doc_ocr.py --selftest
+python3 skills/legal-research/scripts/build_dashboard.py --selftest
+python3 skills/nevo-question-distiller/scripts/coverage.py --selftest
 ```
 
-## הכלי
+## search-open-law-book: הכלי
 
 `scripts/wikilaw.py` — Python 3.8+, ספריית תקן בלבד, בלי תלויות חיצוניות ובלי מפתח API.
 
@@ -62,15 +79,15 @@ python3 skills/search-open-law-book/scripts/wikilaw.py grep "חוק הביטוח
 python3 skills/search-open-law-book/scripts/wikilaw.py fulltext "דרגת אי כושר להשתכר"
 ```
 
-### איך זה עובד
+#### איך זה עובד
 
 דפי ספר החוקים הפתוח בנויים בתבניות ויקי מובנות (`{{ח:סעיף|118|קביעת דרגת נכות|תיקון: תשנ״ח־2}}`, `{{ח:קטע2}}`, `{{ח:תת|(א)}}`). הכלי מושך את ה-wikitext הגולמי דרך ה-API של MediaWiki, מפרק אותו לעץ של פרקים, סימנים וסעיפים, ומרנדר את התבניות לטקסט קריא. הרינדור מסיר עיצוב אך אינו משנה מילים, כולל המקפים העבריים והפיסוק של הנוסח המקורי. `--raw` מציג את ה-wikitext הגולמי להשוואה.
 
-### מטמון
+#### מטמון
 
 `~/.wikilaw-cache`, תוקף שבוע. `--refresh` מושך גרסה עדכנית. משתני סביבה: `WIKILAW_CACHE`, `WIKILAW_TTL`.
 
-## בדיקות
+#### בדיקות של wikilaw
 
 ```bash
 cd skills/search-open-law-book
