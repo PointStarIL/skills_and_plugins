@@ -1,0 +1,23 @@
+# בדיקת תקינות של הסקיילים וה-marketplace על כל PR ועל כל push ל-main.
+# PR שנכשל בבדיקה מסומן באדום, וצריך לתקן אותו לפני המיזוג.
+# הבדיקה עצמה: scripts/validate-repo.py (אפשר להריץ גם מקומית).
+name: בדיקת סקיילים
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.2
+      - run: python3 scripts/validate-repo.py
