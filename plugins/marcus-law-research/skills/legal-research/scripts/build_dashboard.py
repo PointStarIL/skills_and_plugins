@@ -7,6 +7,7 @@
 שימוש:
   python build_dashboard.py <results.json> --out <dashboard.html>
   python build_dashboard.py --compare <nevo.json> <lawmate.json> --out <compare.html>
+  --replace  דורס קובץ קיים (לעדכון לוח). בלעדיו קובץ קיים לא נדרס.
   python build_dashboard.py --selftest
 
 מבנה ה-JSON: references/outputs.md בתיקיית הסקיל.
@@ -203,8 +204,8 @@ def load(p):
         return json.load(f)
 
 
-def write(out, text):
-    if os.path.exists(out):
+def write(out, text, replace=False):
+    if os.path.exists(out) and not replace:
         print(f"הקובץ כבר קיים ולא יידרס: {out}", file=sys.stderr)
         sys.exit(2)
     with open(out, "w", encoding="utf-8") as f:
@@ -236,6 +237,8 @@ def main(argv):
     if argv[:1] == ["--selftest"]:
         return selftest()
     out = None
+    replace = "--replace" in argv
+    argv = [a for a in argv if a != "--replace"]
     if "--out" in argv:
         i = argv.index("--out")
         out = argv[i + 1] if i + 1 < len(argv) else None
@@ -244,10 +247,10 @@ def main(argv):
         print(__doc__)
         return 2
     if argv[:1] == ["--compare"] and len(argv) == 3:
-        write(out, build_compare(load(argv[1]), load(argv[2])))
+        write(out, build_compare(load(argv[1]), load(argv[2])), replace)
         return 0
     if len(argv) == 1:
-        write(out, build_single(load(argv[0])))
+        write(out, build_single(load(argv[0])), replace)
         return 0
     print(__doc__)
     return 2
