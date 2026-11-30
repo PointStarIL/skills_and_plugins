@@ -50,6 +50,12 @@
 
 ## 4. התקנה (בסדר הזה)
 
+> **במשרד: התקנה מה-marketplace `marcus-law`, וזו הדרך המומלצת.** אחרי הסרת הגרסה הקודמת (שלב 1):
+> ```
+> /plugin install legal-massadit-all@marcus-law
+> ```
+> השרת Legal-Connector כלול בחבילה, ולכן לא צריך את שלבים 2 ו-3. ממשיכים משלב 4.
+
 1. **הסר גרסה קודמת:** ב-Claude Desktop, *Settings ← Extensions*, הסר "Legal DB" או "Legal-Connector" ישנים. ב-*Customize ← Plugins* הסר את הפלאגין הישן (`legal-db`). שינוי שם יוצר פריט חדש, ולכן ההסרה מונעת עותקים כפולים של הכלים.
 2. **התקן את התוסף:** גרור את `Legal-Connector-<גרסה>.mcpb` לחלון *Settings ← Extensions* (או לחיצה כפולה על הקובץ) ואשר. הוא צריך להופיע כ-**Legal-Connector** עם הסטטוס Running.
 3. **התקן את הפלאגין:** *Customize ← Plugins ← Add ← Upload plugin* ובחר את `Legal-Massadit-<גרסה>.zip`. בלשונית Code: ‎+‎ ליד תיבת ההקלדה ← *Add plugins*.
