@@ -87,6 +87,18 @@ Repository זה הוא ה-marketplace הפרטי של משרד עורכי דין
    המיזוג מפעיל את ה-auto-sync של Claude Desktop (Cowork); משתמשי Claude Code יקבלו את
    העדכון אחרי `/plugin marketplace update`.
 
+## בדיקה אוטומטית לפני מיזוג
+
+כל PR, וכל push ל-`main`, מריץ ב-GitHub את `scripts/validate-repo.py`
+(`.github/workflows/validate.yml`). הבדיקה עוצרת את מה שגרם בעבר לסקיילים שלא נטענו:
+
+- frontmatter של SKILL.md שלא מפוענח כ-YAML, למשל גרשיים לא מוסלשים ב-`יו"ר`, או "כאשר: " בתיאור בלי מירכאות;
+- `name` או `description` חסרים, `name` ששונה משם התיקייה, או תיאור ארוך מ-1024 תווים;
+- `version` ברמה העליונה של ה-frontmatter (הגרסה נשמרת ב-`metadata.version`), או מפתח אחר שאינו במפרט;
+- `plugin.json` בלי `version` או עם `name` לא תואם, ו-`marketplace.json` עם תיקייה שלא קיימת, שם כפול או `version`.
+
+PR שהבדיקה שלו אדומה לא ממזגים. הרצה מקומית: `python3 scripts/validate-repo.py`.
+
 ## איך מגישים תיקון — תיקיית `upload/`
 
 `upload/` היא תיבת-הדואר של ה-repo: **כל תיקון או שינוי מתחיל בכך שמכניסים לשם קובץ**.
