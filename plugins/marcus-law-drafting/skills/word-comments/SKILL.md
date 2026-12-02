@@ -2,7 +2,7 @@
 name: word-comments
 description: "מוסיף הערות Word אמיתיות (בועה בשוליים, מעוגנת לטקסט) ומכניס צילומים מתוך מסמכים לגוף החלטה או מסמך Word בשיטה הקבועה של המשרד: טבלה בלי גבולות, רוחב 14.5 ס\"מ, מסגרת accent1, כל צילום במקום שבו מדברים עליו, עם מעקב שינויים. הפעל כאשר: 'לכתוב הערה במסמך', 'תוסיף הערה', או כשנכנס צילום או תמונה מתוך מסמך (הוראות תכנית, תשריט, נספח, שומה) לתוך החלטה או מסמך Word, כולל כשClaude בונה טיוטה בעצמו בסקריפט."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # הערות Word וצילומי מסמכים בתוך החלטות
@@ -32,8 +32,9 @@ metadata:
 
 ## כללים להערות
 - להערה יש לעגן טווח טקסט מדויק (בדרך כלל הפסקה או המשפט שההערה עוסקת בו).
-- שם המחבר: לשאול את חיים בפעם הראשונה בכל שיחה אם לא הוגדר; ברירת מחדל "Claude" (ראשי תיבות "CL") כדי להבחין מהערות של חיים ("Chaim").
-- אם חיים מבקש לתקן הערה שהוא הכניס בעצמו "כמו שהגדרנו": להעביר אותה למחבר Claude/CL, להוסיף bidi לפסקאותיה, להוסיף את Claude ל-people.xml, ולשמור את ה-paraId של הפסקה האחרונה.
+- **הסקיל הזה הוא הדרך היחידה להוסיף הערת Word.** אסור להשתמש ב-`scripts/comment.py` של סקיל docx הכללי: הוא יוצר פסקה בלי `w:bidi` ו-run בלי `w:rtl` ובלי שפה עברית, ולכן ההערה מוצמדת לשמאל, הנקודה נופלת בצד הלא נכון וכל המילים מסומנות בקו אדום של בדיקת איות. הכלל חל גם כשההערה היא תשובה להערות של עורך הדין של הצד השני, וגם כשהבקשה מנוסחת כ"תסביר לה" או "תענה לו במסמך".
+- שם המחבר: תמיד "חיים מרכוס" (ראשי תיבות "חמ"), אלא אם חיים ביקש במפורש שם אחר. לעולם לא "Claude".
+- אם חיים מבקש לתקן הערה שהוא הכניס בעצמו "כמו שהגדרנו": להעביר אותה למחבר "חיים מרכוס"/חמ, להוסיף bidi לפסקאותיה ו-rtl עם שפה עברית ל-runs שלה, להוסיף את "חיים מרכוס" ל-people.xml, ולשמור את ה-paraId של הפסקה האחרונה.
 - בלי מקף ארוך (em dash) בטקסט ההערה.
 - כל שורה בהערה היא פסקה נפרדת (w:p).
 
@@ -50,11 +51,11 @@ metadata:
 
 ### 2. תוכן ההערה - word/comments.xml
 ```xml
-<w:comment w:id="N" w:author="Claude" w:date="2026-10-01T12:00:00Z" w:initials="CL">
+<w:comment w:id="N" w:author="חיים מרכוס" w:date="2026-10-01T12:00:00Z" w:initials="חמ">
   <w:p w14:paraId="XXXXXXXX" w14:textId="77777777">
     <w:pPr><w:pStyle w:val="CommentText"/><w:bidi/><w:rPr><w:rtl/></w:rPr></w:pPr>
     <w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:annotationRef/></w:r>
-    <w:r><w:rPr><w:rtl/></w:rPr><w:t xml:space="preserve">שורה ראשונה</w:t></w:r>
+    <w:r><w:rPr><w:rFonts w:ascii="David" w:hAnsi="David" w:cs="David"/><w:rtl/><w:lang w:bidi="he-IL"/></w:rPr><w:t xml:space="preserve">שורה ראשונה</w:t></w:r>
   </w:p>
   <w:p w14:paraId="YYYYYYYY" w14:textId="77777777">...שורה נוספת...</w:p>
 </w:comment>
@@ -67,7 +68,7 @@ metadata:
 - **word/commentsExtended.xml**: `<w15:commentEx w15:paraId="[paraId של הפסקה האחרונה בהערה]" w15:done="0"/>`
 - **word/commentsIds.xml**: `<w16cid:commentId w16cid:paraId="[אותו paraId]" w16cid:durableId="[8 hex ייחודי]"/>`
 - **word/commentsExtensible.xml**: `<w16cex:commentExtensible w16cex:durableId="[אותו durableId]" w16cex:dateUtc="...Z"/>`
-- **word/people.xml**: `<w15:person w15:author="Claude"><w15:presenceInfo w15:providerId="None" w15:userId="Claude"/></w15:person>` (להוסיף רק אם המחבר לא קיים).
+- **word/people.xml**: `<w15:person w15:author="חיים מרכוס"><w15:presenceInfo w15:providerId="None" w15:userId="חיים מרכוס"/></w15:person>` (להוסיף רק אם המחבר לא קיים).
 
 הקישור בקבצים האלה הוא דרך paraId של הפסקה **האחרונה** בהערה, ולא דרך w:id.
 
@@ -82,7 +83,7 @@ metadata:
 - ב-[Content_Types].xml: Override לכל קובץ, עם ContentType מסוג `application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml`, `...commentsExtended+xml`, `...commentsIds+xml`, `...commentsExtensible+xml`, `...people+xml`.
 
 ### 5. בדיקת הערות
-לוודא שלכל commentReference יש w:comment עם אותו id, שלכל paraId ב-commentsExtended יש פסקה תואמת ב-comments.xml, ושהטקסט של המסמך עצמו לא השתנה. לציין לחיים על איזו פסקה נוספה ההערה.
+לוודא שבכל פסקה של כל הערה יש `<w:bidi/>`, ושבכל run של טקסט יש `<w:rtl/>` ו-`<w:lang w:bidi="he-IL"/>`; הערה בלי אלה נכשלת ויש לתקן לפני מסירה. לוודא שהמחבר הוא "חיים מרכוס". לוודא שלכל commentReference יש w:comment עם אותו id, שלכל paraId ב-commentsExtended יש פסקה תואמת ב-comments.xml, ושהטקסט של המסמך עצמו לא השתנה. לציין לחיים על איזו פסקה נוספה ההערה.
 
 ---
 
