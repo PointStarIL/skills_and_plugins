@@ -94,11 +94,12 @@ def preprocess_files(pleading_path, appendix_files, work_dir, fix_orientation=Tr
         print("\n-- Pre-processing: Orientation check --")
         for i, f in enumerate(new_apps):
             try:
-                fp, fr = fix_pdf_page_orientations(f, output_dir=work_dir)
+                out = os.path.join(work_dir, f'appendix_{i + 1}_oriented.pdf')
+                fp, fr = fix_pdf_page_orientations(f, output_path=out)
                 if fr.get('rotated_pages'):
                     print(f"  Rotated {len(fr['rotated_pages'])} page(s) in app {i+1}")
                     new_apps[i] = fp
-                    report['orientation_fixes'].append({'index': i, 'fixes': fr['rotated_pages']})
+                    report['orientation_fixes'].append({'index': i, 'fixes': fr['rotations']})
             except Exception as e:
                 print(f"  Orientation check failed for app {i+1}: {e}")
     elif fix_orientation:
