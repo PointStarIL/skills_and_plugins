@@ -1,8 +1,8 @@
 ---
 name: build-appendix-pdf
-description: "מארגן, ממספר וכורך נספחים של כתבי בי-דין ל-PDF מוכן להגשה לבית המשפט: מספור עברי/ערבי, אימות הפניות צולבות מול גוף כתב הטענות, דפי כיסוי, תוכן עניינים וסימניות. ממיר DOCX ל-PDF תוך שמירת עיצוב Word (פונטים מצורפים), אוכף מרווח 1.5 בגוף ו-1.15 בטבלאות, מנקה מקף ארוך, ומתקן כיוון עמוד. הפעל כאשר: 'כרוך נספחים', 'נספחים', 'דפי כיסוי', 'אימות הפניות', 'bind appendices', 'appendix package'."
+description: "מארגן, ממספר וכורך נספחים של כתבי בי-דין ל-PDF מוכן להגשה לבית המשפט: מספור עברי/ערבי, אימות הפניות צולבות מול גוף כתב הטענות, דפי כיסוי, תוכן עניינים וסימניות. מעדיף PDF שיוצא מ-Word, ממיר DOCX ל-PDF בלי לשנות את עיצובו (פונטים מצורפים), מנקה מקף ארוך, ומתקן כיוון של עמודים סרוקים. הפעל כאשר: 'כרוך נספחים', 'נספחים', 'דפי כיסוי', 'אימות הפניות', 'bind appendices', 'appendix package'."
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # build-appendix-pdf
@@ -16,7 +16,7 @@ I organize, number, and bind legal pleading appendices into court-ready PDFs. I 
 המנוע היחיד, `hebrew-docx-engine` שבאותה חבילה
 (`skills/hebrew-docx-engine/scripts/docx_hebrew_engine.py` + `references/template.docx`).
 אם נדרש לייצר כאן מסמך Word חדש, יש לבנות אותו דרך המנוע ולא ידנית. `prepare_docx.py`
-משנה מרווחי שורות לצורך ההמרה ל-PDF בלבד, ואינו מגדיר סגנונות.
+מנקה מקפים ארוכים, ואינו משנה מרווחי שורות אלא אם התבקש במפורש (`apply_spacing=True`), ואינו מגדיר סגנונות.
 
 ## Iron Rules
 
@@ -24,13 +24,13 @@ I organize, number, and bind legal pleading appendices into court-ready PDFs. I 
 LibreOffice headless (with installed Word fonts) is primary. WeasyPrint is fallback. Detection via magic bytes, not extension.
 
 ### Iron Rule 2 - Orientation must be detected and fixed
-Tesseract OSD on every image-based page; auto-rotate 90°/180°/270°.
+Tesseract OSD on every image-based page (pages with a text layer are skipped). The correction uses OSD's `Rotate:` value, the clockwise rotation that makes the page upright, and is applied losslessly by updating the page's `/Rotate`; the page is not re-rendered. Check `preprocess_report['orientation_fixes']`; a line `Orientation check failed` in the log means the check did not run, and every scanned or photographed page must then be checked by eye before the file is returned.
 
 ### Iron Rule 3 - No em dashes in Claude-generated chrome
 Every TOC header, TOC row, cover-page name, bookmark label, and metadata string passes through `sanitize_text.sanitize()`. Em dashes (U+2014) and en dashes (U+2013) are replaced with hyphen-minus.
 
 ### Iron Rule 4 - Prefer sibling PDF over DOCX conversion
-When `bind_pleading('X.docx', ..., prefer_sibling_pdf=True)` and `X.pdf` exists in the same directory, the PDF is used (preserves the user's manual Word export).
+When `bind_pleading('X.docx', ..., prefer_sibling_pdf=True)` and `X.pdf` exists in the same directory, the PDF is used (preserves the user's manual Word export). When the user supplies a PDF exported from Word, pass that PDF itself as `pleading_path`. Never re-space a formatted DOCX before conversion: `prepare_pleading` changes spacing only with `apply_spacing=True`, for a raw document that has no formatting of its own. Changing the spacing of a document built on the office template moves every page break away from what the user sees in Word.
 
 ### Iron Rule 5 - Word fonts ensured on every run
 Before every binding, `ensure_fonts_installed()` checks fontconfig for David / Times New Roman / Arial. If missing, copies bundled TTFs from `<skill>/fonts/` into `~/.fonts` and refreshes `fc-cache`. No-op when fonts are already installed. Skill is fully portable across machines.
@@ -53,7 +53,7 @@ build-appendix-pdf/
 │   └── self-check.md         הצ'קליסט הבינארי לפני החזרת התיק
 └── scripts/
     ├── bind_pdf.py         master entrypoint (calls ensure_fonts_installed)
-    ├── prepare_docx.py     1.5/1.15 line spacing + dash strip
+    ├── prepare_docx.py     dash strip; 1.5/1.15 spacing only with apply_spacing=True
     ├── sanitize_text.py    em-dash / en-dash guard
     ├── install_fonts.py    auto-install from bundled fonts/
     ├── create_toc.py       WeasyPrint TOC
@@ -77,13 +77,14 @@ APPENDIX_LIST = [
     {'id': '2', 'name': 'תיאור נספח 2'},
 ]
 
-# 1. Apply 1.5 body / 1.15 table line spacing + sanitise dashes in DOCX
-prepare_pleading('pleading.docx', '/tmp/spaced.docx')
+# 1. Sanitise dashes only. Do NOT re-space: apply_spacing stays False for any
+#    document that is already formatted (office template, hebrew-docx-engine).
+prepare_pleading('pleading.docx', '/tmp/clean.docx')
 
 # 2. Bind. Auto-installs fonts on first run, sanitises appendix names,
 #    prefers sibling PDF if it exists.
 result = bind_pleading(
-    pleading_path='/tmp/spaced.docx',
+    pleading_path='/tmp/clean.docx',   # or the user's Word-exported PDF
     appendix_files=['nispach_1.pdf', 'nispach_2.pdf'],
     appendix_list=APPENDIX_LIST,
     output_path='out.pdf',
@@ -97,7 +98,7 @@ result = bind_pleading(
 או שנספח נכרך ואיש אינו מפנה אליו. שתי התקלות מתגלות בבית המשפט ולא כאן.
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/build-appendix-pdf/scripts/validate_references.py" /tmp/spaced.docx --appendix-list applist.json
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/build-appendix-pdf/scripts/validate_references.py" /tmp/clean.docx --appendix-list applist.json
 ```
 
 `applist.json` הוא בדיוק אותו `APPENDIX_LIST`. קוד יציאה: `0` תקין, `1` נמצאו שגיאות,
