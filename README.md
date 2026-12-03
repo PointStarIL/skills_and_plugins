@@ -28,9 +28,9 @@ Repository זה הוא ה-marketplace הפרטי של משרד עורכי דין
 /plugin install handoff-prompt@marcus-law
 /plugin install klear@marcus-law
 ```
-> חבילת ליגל (`legal-massadit-all`) הוצאה מה-marketplace הזה ב-3.12.26. היא מתוחזקת בריפו פרטי נפרד,
-> `PointStarIL/legal-massadit` (מראה של `morifergan/legal-massadit`), כי היא כוללת את סיסמת מסד ליגל.
-> במחשב שבו היא מותקנת מכאן: `/plugin uninstall legal-massadit-all@marcus-law`, ואז התקנה מהריפו הפרטי.
+> חבילת ליגל (`legal-massadit-all`) הוצאה מה-marketplace הזה ב-3.12.26. היא מתוחזקת בריפו נפרד,
+> `PointStarIL/legal-massadit`, מראה של `morifergan/legal-massadit` שמסתנכרן כל שעה, והריפו הזה הוא marketplace בפני עצמו.
+> במחשב שבו היא מותקנת מכאן: `/plugin uninstall legal-massadit-all@marcus-law`, ואז התקנה מהריפו הנפרד.
 
 **עדכון ב-Claude Code (CLI)**:
 ```
