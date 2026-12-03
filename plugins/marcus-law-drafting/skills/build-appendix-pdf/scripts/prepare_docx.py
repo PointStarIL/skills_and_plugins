@@ -4,7 +4,12 @@ Pre-process a legal pleading DOCX before LibreOffice conversion.
 
 Two operations:
 
-1. **Line spacing**
+1. **Line spacing - OFF by default (apply_spacing=False).**
+   Do not re-space a document that is already formatted: a pleading built
+   from the office template or with hebrew-docx-engine already carries its
+   own spacing, and overriding it (especially the 1.15 / 0pt rule on the
+   header and parties tables) shifts every page break. Turn it on only for a
+   raw document that has no spacing of its own.
    - Body paragraphs (outside tables) → 1.5 lines (court-readable spacing).
    - Paragraphs inside tables → 1.15 lines + 0pt before/after (tables stay
      compact: header table, signature block, etc., shouldn't blow up to
@@ -21,7 +26,7 @@ Two operations:
 Public API:
     prepare_pleading(docx_in, docx_out,
                      body_spacing=1.5, table_spacing=1.15,
-                     sanitize_dashes=True)
+                     sanitize_dashes=True, apply_spacing=False)
 """
 
 import os
@@ -61,25 +66,29 @@ def _sanitize_paragraph_runs(p):
                 run.text = new
 
 
-def _walk_tables(tables, table_spacing: float, sanitize_dashes: bool, counters: dict):
+def _walk_tables(tables, table_spacing: float, sanitize_dashes: bool, counters: dict,
+                 apply_spacing: bool = False):
     for tbl in tables:
         for row in tbl.rows:
             for cell in row.cells:
                 for p in cell.paragraphs:
-                    _apply_spacing(p, table_spacing, zero_padding=True)
+                    if apply_spacing:
+                        _apply_spacing(p, table_spacing, zero_padding=True)
                     if sanitize_dashes:
                         _sanitize_paragraph_runs(p)
                     counters['table'] += 1
                 # Recurse into nested tables
                 if cell.tables:
-                    _walk_tables(cell.tables, table_spacing, sanitize_dashes, counters)
+                    _walk_tables(cell.tables, table_spacing, sanitize_dashes, counters,
+                                 apply_spacing)
 
 
 def prepare_pleading(docx_in: str,
                      docx_out: str,
                      body_spacing: float = 1.5,
                      table_spacing: float = 1.15,
-                     sanitize_dashes: bool = True) -> str:
+                     sanitize_dashes: bool = True,
+                     apply_spacing: bool = False) -> str:
     """
     Apply spacing rules and sanitise text in a pleading DOCX.
 
@@ -89,6 +98,8 @@ def prepare_pleading(docx_in: str,
         body_spacing: Line spacing multiple for body-level paragraphs (default 1.5).
         table_spacing: Line spacing multiple for paragraphs inside tables (default 1.15).
         sanitize_dashes: Replace em/en dashes with hyphens (default True).
+        apply_spacing: Apply body_spacing / table_spacing (default False).
+            Leave False for any document that is already formatted.
 
     Returns:
         docx_out (the path written to).
@@ -98,26 +109,32 @@ def prepare_pleading(docx_in: str,
 
     # Body-level paragraphs (NOT including paragraphs inside table cells)
     for p in doc.paragraphs:
-        _apply_spacing(p, body_spacing)
+        if apply_spacing:
+            _apply_spacing(p, body_spacing)
         if sanitize_dashes:
             _sanitize_paragraph_runs(p)
         counters['body'] += 1
 
     # Table cells (recurses into nested tables)
-    _walk_tables(doc.tables, table_spacing, sanitize_dashes, counters)
+    _walk_tables(doc.tables, table_spacing, sanitize_dashes, counters, apply_spacing)
 
     doc.save(docx_out)
     return docx_out
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 3:
-        print("Usage: prepare_docx.py INPUT.docx OUTPUT.docx [body_spacing] [table_spacing]")
+    args = [a for a in sys.argv[1:] if a != '--apply-spacing']
+    apply = '--apply-spacing' in sys.argv[1:]
+    if len(args) < 2:
+        print("Usage: prepare_docx.py INPUT.docx OUTPUT.docx [--apply-spacing] [body_spacing] [table_spacing]")
         sys.exit(1)
-    src, dst = sys.argv[1], sys.argv[2]
-    body = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5
-    table = float(sys.argv[4]) if len(sys.argv) > 4 else 1.15
-    out = prepare_pleading(src, dst, body_spacing=body, table_spacing=table)
+    src, dst = args[0], args[1]
+    body = float(args[2]) if len(args) > 2 else 1.5
+    table = float(args[3]) if len(args) > 3 else 1.15
+    out = prepare_pleading(src, dst, body_spacing=body, table_spacing=table,
+                           apply_spacing=apply)
     print(f"Prepared: {out}")
-    print(f"  body spacing:  {body}")
-    print(f"  table spacing: {table}")
+    print(f"  spacing applied: {apply}")
+    if apply:
+        print(f"  body spacing:  {body}")
+        print(f"  table spacing: {table}")

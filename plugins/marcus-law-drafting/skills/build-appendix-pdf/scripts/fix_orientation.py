@@ -41,8 +41,9 @@ def detect_orientation_osd(image_path: str) -> Tuple[int, float]:
 
     Returns:
         Tuple of (rotation_degrees, confidence):
-        - rotation_degrees: 0, 90, 180, or 270
-        - confidence: OSD confidence score (0-100)
+        - rotation_degrees: 0, 90, 180, or 270 - clockwise rotation that
+          makes the page upright (Tesseract's "Rotate" value)
+        - confidence: OSD confidence score
 
     Raises:
         RuntimeError: If Tesseract fails or returns no orientation data
@@ -53,15 +54,17 @@ def detect_orientation_osd(image_path: str) -> Tuple[int, float]:
             capture_output=True, text=True, timeout=30
         )
 
-        # Parse output for "Orientation in degrees: NNN"
+        # Parse "Rotate: NNN" - the clockwise rotation that makes the page upright.
+        # Do NOT use "Orientation in degrees": it describes the current skew in the
+        # opposite direction, and using it rotated 90/270 pages the wrong way.
         rotation = 0
         confidence = 0.0
 
         for line in result.stderr.split('\n') + result.stdout.split('\n'):
             line = line.strip()
-            if 'Orientation in degrees:' in line:
+            if line.startswith('Rotate:'):
                 try:
-                    rotation = int(line.split(':')[-1].strip())
+                    rotation = int(line.split(':')[-1].strip()) % 360
                 except ValueError:
                     pass
             elif 'Orientation confidence:' in line:
@@ -81,14 +84,14 @@ def detect_orientation_osd(image_path: str) -> Tuple[int, float]:
 
 
 def fix_image_orientation(image_path: str, output_path: Optional[str] = None,
-                          min_confidence: float = 1.0) -> Tuple[str, int]:
+                          min_confidence: float = 2.0) -> Tuple[str, int]:
     """
     Detect and fix orientation of a single image.
 
     Args:
         image_path: Path to input image
         output_path: Path for corrected image (None = overwrite in place)
-        min_confidence: Minimum OSD confidence to apply rotation (default 1.0)
+        min_confidence: Minimum OSD confidence to apply rotation (default 2.0)
 
     Returns:
         Tuple of (output_path, rotation_applied):
@@ -107,134 +110,95 @@ def fix_image_orientation(image_path: str, output_path: Optional[str] = None,
             shutil.copy(image_path, output_path)
         return output_path, 0
 
-    # Apply counter-rotation to fix orientation
-    # Tesseract reports the detected rotation, so we counter-rotate
-    correction = (360 - rotation) % 360
-
+    # rotation is clockwise; PIL's rotate() is counter-clockwise
+    correction = rotation
     img = Image.open(image_path)
-    # PIL's rotate is counter-clockwise, Tesseract reports clockwise
-    img_corrected = img.rotate(correction, expand=True)
+    img_corrected = img.rotate(-correction, expand=True)
     img_corrected.save(output_path)
 
-    print(f"  Fixed orientation: rotated {correction}° (detected {rotation}°, confidence {confidence:.1f})")
+    print(f"  Fixed orientation: rotated {correction}° clockwise (confidence {confidence:.1f})")
     return output_path, correction
 
 
 def fix_pdf_page_orientations(pdf_path: str, output_path: Optional[str] = None,
-                               min_confidence: float = 1.0) -> Tuple[str, dict]:
+                               min_confidence: float = 2.0,
+                               output_dir: Optional[str] = None,
+                               min_text_chars: int = 30) -> Tuple[str, dict]:
     """
-    Check and fix orientation of all pages in an image-based PDF.
+    Check and fix the orientation of image-based pages in a PDF, losslessly.
 
-    Converts each page to image, runs OSD, fixes rotation, rebuilds PDF.
-    Only processes pages that are image-based (scans, photos).
+    For each page:
+      - A page with a text layer (min_text_chars or more extractable characters)
+        is skipped: it was produced by a word processor, its orientation is
+        already right, and OSD on rendered text is less reliable than on scans.
+      - An image page is rendered at 150 dpi and run through Tesseract OSD.
+        If OSD asks for a rotation with enough confidence, the page's /Rotate
+        is updated. The page content is NOT rasterised or re-encoded, so size
+        and quality are unchanged.
 
     Args:
-        pdf_path: Path to input PDF
-        output_path: Path for corrected PDF (None = overwrite)
-        min_confidence: Minimum confidence to apply rotation
+        pdf_path: Input PDF.
+        output_path: Where to write the corrected PDF. If None and output_dir is
+            given, writes <output_dir>/<stem>_oriented.pdf; if both are None,
+            overwrites pdf_path.
+        min_confidence: Minimum OSD confidence to apply a rotation (default 2.0).
+        output_dir: Directory for the output (used only when output_path is None).
+        min_text_chars: Pages with at least this many text characters are skipped.
 
     Returns:
-        Tuple of (output_path, report):
-        - output_path: Where corrected PDF was saved
-        - report: Dict with 'pages_checked', 'pages_rotated', 'rotations' list
+        (output_path, report) - report keys: 'pages_checked', 'pages_skipped_text',
+        'pages_rotated', 'rotations' [{'page', 'rotation', 'confidence'}],
+        'rotated_pages' [page numbers, 1-based].
     """
+    import fitz  # PyMuPDF
+
     if output_path is None:
-        output_path = pdf_path
-
-    try:
-        from PyPDF2 import PdfReader
-    except ImportError:
-        from pypdf import PdfReader
-
-    reader = PdfReader(pdf_path)
-    num_pages = len(reader.pages)
-
-    report = {
-        'pages_checked': num_pages,
-        'pages_rotated': 0,
-        'rotations': []
-    }
-
-    temp_dir = tempfile.mkdtemp()
-    corrected_images = []
-
-    try:
-        # Convert each page to image using pdftoppm (poppler)
-        base_path = os.path.join(temp_dir, 'page')
-
-        try:
-            subprocess.run(
-                ['pdftoppm', '-jpeg', '-r', '150', pdf_path, base_path],
-                capture_output=True, timeout=120
-            )
-        except FileNotFoundError:
-            # pdftoppm not available — try alternative
-            print("Warning: pdftoppm not found. Skipping orientation check for PDF.")
-            if pdf_path != output_path:
-                import shutil
-                shutil.copy(pdf_path, output_path)
-            return output_path, report
-
-        # Find generated page images
-        page_images = sorted([
-            os.path.join(temp_dir, f) for f in os.listdir(temp_dir)
-            if f.startswith('page-') and f.endswith('.jpg')
-        ])
-
-        if not page_images:
-            # No pages extracted — return as-is
-            if pdf_path != output_path:
-                import shutil
-                shutil.copy(pdf_path, output_path)
-            return output_path, report
-
-        for i, page_img in enumerate(page_images):
-            corrected_path = os.path.join(temp_dir, f'corrected_{i}.jpg')
-            _, rotation = fix_image_orientation(page_img, corrected_path, min_confidence)
-
-            if rotation != 0:
-                report['pages_rotated'] += 1
-                report['rotations'].append({'page': i + 1, 'rotation': rotation})
-
-            corrected_images.append(corrected_path)
-
-        # If any pages were rotated, rebuild PDF from corrected images
-        if report['pages_rotated'] > 0:
-            pages = []
-            a4_w, a4_h = 595, 842
-            margin = 28
-            max_w = a4_w - 2 * margin
-            max_h = a4_h - 2 * margin
-
-            for img_path in corrected_images:
-                img = Image.open(img_path)
-                if img.mode in ('RGBA', 'P'):
-                    img = img.convert('RGB')
-                ratio = min(max_w / img.width, max_h / img.height)
-                new_w = int(img.width * ratio)
-                new_h = int(img.height * ratio)
-                img_resized = img.resize((new_w, new_h), Image.LANCZOS)
-                canvas_img = Image.new('RGB', (a4_w, a4_h), 'white')
-                x = (a4_w - new_w) // 2
-                y = (a4_h - new_h) // 2
-                canvas_img.paste(img_resized, (x, y))
-                pages.append(canvas_img)
-
-            if pages:
-                pages[0].save(output_path, 'PDF', resolution=72,
-                              save_all=True, append_images=pages[1:])
+        if output_dir:
+            output_path = os.path.join(output_dir, Path(pdf_path).stem + '_oriented.pdf')
         else:
-            # No rotation needed — copy as-is
-            if pdf_path != output_path:
+            output_path = pdf_path
+
+    report = {'pages_checked': 0, 'pages_skipped_text': 0, 'pages_rotated': 0,
+              'rotations': [], 'rotated_pages': []}
+
+    doc = fitz.open(pdf_path)
+    temp_dir = tempfile.mkdtemp()
+    try:
+        for i, page in enumerate(doc):
+            report['pages_checked'] += 1
+            if len(page.get_text('text').strip()) >= min_text_chars:
+                report['pages_skipped_text'] += 1
+                continue
+            img_path = os.path.join(temp_dir, f'page_{i + 1}.png')
+            page.get_pixmap(dpi=150).save(img_path)  # rendered with current /Rotate
+            rotation, confidence = detect_orientation_osd(img_path)
+            if rotation and confidence >= min_confidence:
+                page.set_rotation((page.rotation + rotation) % 360)
+                report['pages_rotated'] += 1
+                report['rotated_pages'].append(i + 1)
+                report['rotations'].append({'page': i + 1, 'rotation': rotation,
+                                            'confidence': confidence})
+                print(f"  Page {i + 1}: rotated {rotation}° clockwise "
+                      f"(confidence {confidence:.1f})")
+
+        if report['pages_rotated']:
+            if os.path.abspath(output_path) == os.path.abspath(pdf_path):
+                tmp = output_path + '.tmp'
+                doc.save(tmp, garbage=3, deflate=True)
+                doc.close()
+                os.replace(tmp, output_path)
+            else:
+                doc.save(output_path, garbage=3, deflate=True)
+                doc.close()
+        else:
+            doc.close()
+            if os.path.abspath(output_path) != os.path.abspath(pdf_path):
                 import shutil
                 shutil.copy(pdf_path, output_path)
-
         return output_path, report
-
     finally:
         import shutil
-        if os.path.exists(temp_dir):
-            shutil.rmtree(temp_dir)
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 if __name__ == '__main__':
