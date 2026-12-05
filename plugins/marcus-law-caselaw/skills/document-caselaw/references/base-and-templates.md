@@ -18,6 +18,8 @@ properties:
     displayName: פסקה
   note.status:
     displayName: סטטוס
+  note.holding_type:
+    displayName: סוג קביעה
   note.tags:
     displayName: תגיות
   note.court:
@@ -29,6 +31,7 @@ views:
       - note.topic
       - note.citation
       - note.paragraph
+      - note.holding_type
       - note.status
       - note.tags
   - type: table
@@ -83,6 +86,15 @@ aliases:
 
 <2-4 שורות>
 
+## תמצית מובנית
+
+| שדה | תוכן |
+|---|---|
+| השאלה המשפטית (כן/לא) | <...> |
+| ההלכה במשפט אחד | <...> (פסקה <מספר>) |
+| העובדות שבית הדין נשען עליהן | <...> |
+| דעת מיעוט | <מי ומה, או "אין"> |
+
 ## קביעות בפסק דין
 
 - [[<קישור לפתק קביעה 1>]]
@@ -101,6 +113,7 @@ paragraph: <מספר פסקה>
 court: <ערכאה>
 date: <YYYY-MM-DD>
 status: ממתין
+holding_type: <הלכה / אמרת אגב / דעת מיעוט / הסכמת הצדדים>
 tags:
   - <תגית_עם_קו_תחתון>
 ---
