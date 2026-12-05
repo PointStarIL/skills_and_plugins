@@ -2,7 +2,7 @@
 name: make-hebrew-slides
 description: "יוצר, קורא ועורך מצגות PowerPoint (.pptx) בעברית בעיצוב מודרני-מאופק לקהל משפטי: פונטים Suez One (כותרות) ו-Rubik (גוף) מוטמעים, Complex Script typeface ל-RTL נכון, ואופציה לתמונות AI דרך kie.ai (שקף תמונה מלא או טקסט-עם-תמונה-בצד). הפעל כאשר: בקשה ליצור/לערוך מצגת בעברית, 'מצגת', 'pptx', 'שקפים', 'presentation'."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # מצגות עברית בסגנון מקצועי-משפטי
@@ -337,7 +337,5 @@ pdftoppm /tmp/file.pdf /tmp/slide -png -r 100
 - `scripts/image_generator.py`, יצירת תמונות AI דרך kie.ai (KieImageGenerator + generate_image)
 - `scripts/config.py`, הגדרות (KIE_API_KEY, מודל ברירת מחדל, timeouts)
 - `fonts/`, קבצי TTF של Suez One ו-Rubik (מ-Google Fonts, רישיון OFL)
-- `references/design_system.md`, פירוט מערכת העיצוב
-- `references/rtl_deep_dive.md`, הסבר טכני על RTL ו-cs typeface
 
 ראה `INSTALL.md` להוראות התקנה ב-Windows.
