@@ -1,4 +1,4 @@
-# CHANGELOG — marcus-law-appeal-committee
+# CHANGELOG: marcus-law-appeal-committee
 
 תיעוד השינויים בחבילה. הפורמט לפי [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 המספור לפי [Semantic Versioning](https://semver.org).
@@ -7,6 +7,18 @@
 בסקיל בודד מעלה את גרסת החבילה כולה. הכללים המלאים: [CLAUDE.md § 3](../../CLAUDE.md).
 
 ---
+
+## [1.6.0] - 2026-12-06
+
+### נוסף
+- `learn-from-chair-edits` (1.0.0): סקיל חדש. משווה את הטיוטה שהוגשה ליו"ר לנוסח שחזר ממנה, מסווג כל עריכה לרשימה סגורה של תשע קטגוריות עם היה/נהיה וכיוון, ורושם ליומן מצטבר ב-`_מערכת\למידה מטיוטות\יומן תיקוני יושבת הראש.md` של הפרויקט. דפוס שחזר ב-3 טיוטות באותו כיוון מוצע ככלל ל-`chair-style.md` (נוסח קיים, נוסח מוצע, העררים התומכים), הצעה אחת בכל פעם, ונכתב רק אחרי אישור מפורש; הצעה שנדחתה לא עולה שוב עד דפוס חדש. עדכון `chair-style.md` מוגדר כשינוי בחבילה (branch, גרסה, CHANGELOG, PR). כולל `scripts/pair_edits.py`, שמזווג פסקאות על בסיס `preservation_check.py` של `verify-decision-unchanged`. מקור הדפוס: `commercial-legal` (`deal-debrief`, `playbook-monitor`, `review-proposals`), `ai-governance-legal/policy-monitor` ו-`law-student/irac-practice` ב-anthropics/claude-for-legal (Apache 2.0).
+- `trace-plan-provision` (1.0.0): סקיל חדש. עוקב אחר הוראה תכנונית לאורך התכנית הראשית והתכניות המשנות שבתיק עד הלשון שחלה במועד הקובע, מציג רק גרסאות שבהן ההוראה השתנתה בהיה/נהיה עם מספרי סעיפים, ומסיים ב"הלשון שחלה במועד X". שואל לפני העבודה אם המסמכים הם הנוסח הסופי המאושר, מסמן סתירות והגדרות שמוספרו מחדש או נמחקו בלי להכריע, וקורא רק מסמכים שבתיק. מקור הדפוס: `commercial-legal/amendment-history` (מצב 2) ו-`regulatory-legal/policy-diff` ב-anthropics/claude-for-legal (Apache 2.0).
+
+### שונה
+- `review-decision-draft` (1.2.0): קריאת הטיוטה כולה לפני הממצא הראשון; שלושת התיקונים החשובים לפני הרשימה המלאה; שורת "שאלה אחת שהרשימה לא מעלה" (מושמטת כשאין); סגירה ב-3 עד 4 אפשרויות המשך שממופות ל-`reorder-decision-sections`, `write-appeal-decision`, `verify-decision-unchanged` ו-`cite-from-vault`; ויומן מצטבר `מעקב ביקורת טיוטות.md` שמציג דפוס חוזר מ-3 טיוטות בראש הדוח ומפנה דפוס ל-`learn-from-chair-edits` במקום לערוך את `chair-style.md`. ה-description עודכן. מקור הדפוס: `legal-clinic/CLAUDE.md` (Outputs) ו-`law-student/legal-writing` ב-anthropics/claude-for-legal (Apache 2.0).
+- `extract-appeal-claims` (1.4.0): שורת "מה נקרא" חובה בראש כל פלט (עמודים שנקראו מתוך סך העמודים לכל מסמך, מה דולג ולמה, וקובץ שלא נפתח אינו מתואר לפי שמו); הבחנה בין "המסמך אינו בתיק" ל"בתיק ולא נקרא"; שלושה מצבי תא במקום "לא צוין" בלבד (לא צוין / לא ברור / להכרעת הכותב), גם ב-`matrix-template.md`; שורה 9 ב-`self-check.md`. מקור הדפוס: הערת הסוקר ב-`legal-clinic/CLAUDE.md` ו-`corporate-legal/tabular-review` ב-anthropics/claude-for-legal (Apache 2.0).
+- `organize-appeal-folder` (1.2.1): "תיק רגיש" מפנה עכשיו ל-`data-destination-triage` (חבילת `marcus-law-privacy`) כמקום שבו נקבע מה רגיש ומה מותר לשלוח ל-Mistral.
+- `plugin.json` ו-`README.md`: התיאור ורשימת הסקיילים עודכנו ל-9 סקיילים וסוכן.
 
 ## [1.5.1] - 2026-11-29
 
@@ -93,7 +105,7 @@
 **נקודת אפס.** מספור הגרסאות אופס והתיעוד המסודר מתחיל כאן. שינויים שקדמו לתאריך זה אינם
 מתועדים ברמת החבילה, וניתן לאתרם ב-`git log`.
 
-תוכן החבילה בנקודת האפס — 7 סקיילים וסוכן אחד:
+תוכן החבילה בנקודת האפס: 7 סקיילים וסוכן אחד:
 
 | רכיב | תפקיד |
 |---|---|

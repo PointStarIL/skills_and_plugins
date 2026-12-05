@@ -1,0 +1,62 @@
+# סכמה לדוגמה: פרוטוקולי ועדות רפואיות של ביטוח לאומי, כל הוועדות של לקוח אחד
+# עמודת מסמך (שם הקובץ) נוספת אוטומטית. התאם לתיק לפני ההרצה.
+schema:
+  name: "פרוטוקולי ועדות רפואיות - [שם לקוח]"
+  created: "5.12.26"
+  columns:
+    - id: committee_date
+      label: "תאריך הוועדה"
+      type: date
+      prompt: "באיזה תאריך ישבה הוועדה?"
+    - id: committee_kind
+      label: "סוג הוועדה"
+      type: classify
+      options: [דרג ראשון, ועדה לעררים, בדיקה מחדש או החמרה, אי כושר, ילד נכה, שירותים מיוחדים, ניידות, נפגעי עבודה, אחר]
+      prompt: "איזו ועדה זו לפי כותרת הפרוטוקול?"
+    - id: branch
+      label: "ענף"
+      type: verbatim
+      prompt: "מה הענף כפי שהוא כתוב בפרוטוקול?"
+    - id: composition
+      label: "הרכב"
+      type: verbatim
+      prompt: "מי ישב בוועדה, בשם ובהתמחות כפי שנכתב?"
+    - id: examined
+      label: "האם הלקוח נבדק"
+      type: classify
+      options: [נבדק, לא נבדק, לא נכח, לא צוין]
+      prompt: "האם נרשמה בדיקה גופנית או נפשית של הלקוח?"
+    - id: complaints
+      label: "תלונות"
+      type: verbatim
+      prompt: "מה רשמה הוועדה כתלונות הלקוח?"
+    - id: documents_reviewed
+      label: "מסמכים שעיינה בהם"
+      type: free
+      prompt: "אילו מסמכים רפואיים הוועדה מציינת שעיינה בהם?"
+    - id: findings
+      label: "ממצאים בבדיקה"
+      type: verbatim
+      prompt: "מה הממצאים הקליניים שנרשמו?"
+    - id: impairment_sections
+      label: "סעיפי ליקוי ואחוזים"
+      type: free
+      prompt: "לכל ליקוי: הסעיף כפי שנכתב והאחוז. בלי לחבר ובלי לשקלל."
+    - id: temporary_or_permanent
+      label: "זמני או צמית"
+      type: classify
+      options: [זמני, צמית, מעורב, לא צוין]
+      prompt: "האם הנכות נקבעה כזמנית, כצמיתה, או לכל ליקוי אחרת?"
+    - id: period
+      label: "תקופה"
+      type: free
+      prompt: "מאיזה תאריך ועד איזה תאריך חלה הקביעה, כפי שנכתב?"
+    - id: reasoning
+      label: "נימוק"
+      type: verbatim
+      prompt: "מה הנימוק שהוועדה כתבה לקביעתה?"
+    - id: addressed_prior
+      label: "התייחסות לוועדה או לחוות דעת קודמת"
+      type: classify
+      options: [יש התייחסות, אין התייחסות, לא רלוונטי]
+      prompt: "האם הוועדה מתייחסת לקביעה קודמת או לחוות דעת שהוגשה?"

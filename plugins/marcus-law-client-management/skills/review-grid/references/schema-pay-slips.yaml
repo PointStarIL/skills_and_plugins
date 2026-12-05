@@ -1,0 +1,67 @@
+# סכמה לדוגמה: תלושי שכר של עובד אחד אצל מעסיק אחד
+# שורה לכל תלוש. רכיבים שאינם בתלוש מסומנים "לא קיים במסמך" ולא אפס.
+# הסכמה אוספת נתונים בלבד; היא אינה קובעת מה מגיע לעובד.
+schema:
+  name: "תלושי שכר - [שם לקוח] - [מעסיק]"
+  created: "5.12.26"
+  columns:
+    - id: pay_month
+      label: "חודש התלוש"
+      type: date
+      prompt: "לאיזה חודש ושנה התלוש?"
+    - id: employer_name
+      label: "שם המעסיק"
+      type: verbatim
+      prompt: "שם המעסיק ומספר התיק או הח.פ. כפי שבתלוש."
+    - id: job_percentage
+      label: "היקף משרה"
+      type: number
+      prompt: "מה היקף המשרה או אחוז המשרה הרשום?"
+    - id: work_days
+      label: "ימי עבודה"
+      type: number
+      prompt: "כמה ימי עבודה רשומים?"
+    - id: hours_regular
+      label: "שעות רגילות"
+      type: number
+      prompt: "כמה שעות רגילות רשומות?"
+    - id: hours_overtime
+      label: "שעות נוספות"
+      type: free
+      prompt: "אילו שעות נוספות רשומות, לפי כל שיעור שמופיע בתלוש?"
+    - id: base_salary
+      label: "שכר בסיס"
+      type: currency
+      prompt: "מה שכר הבסיס או התעריף השעתי?"
+    - id: components
+      label: "רכיבים נוספים"
+      type: free
+      prompt: "אילו רכיבי תשלום נוספים מופיעים (נסיעות, הבראה, בונוס, תוספות), בשם ובסכום?"
+    - id: gross
+      label: "ברוטו"
+      type: currency
+      prompt: "מה השכר ברוטו?"
+    - id: pension_employee
+      label: "הפרשת עובד לפנסיה"
+      type: currency
+      prompt: "מה ניכוי העובד לפנסיה או לקופת גמל?"
+    - id: pension_employer
+      label: "הפרשת מעסיק לפנסיה ולפיצויים"
+      type: free
+      prompt: "אילו הפרשות מעסיק רשומות, לתגמולים ולפיצויים?"
+    - id: vacation_balance
+      label: "יתרת חופשה"
+      type: number
+      prompt: "מה יתרת ימי החופשה הרשומה?"
+    - id: sick_balance
+      label: "יתרת מחלה"
+      type: number
+      prompt: "מה יתרת ימי המחלה הרשומה?"
+    - id: net
+      label: "נטו"
+      type: currency
+      prompt: "מה השכר נטו לתשלום?"
+    - id: seniority_start
+      label: "תאריך תחילת עבודה"
+      type: date
+      prompt: "איזה תאריך תחילת עבודה רשום בתלוש?"
