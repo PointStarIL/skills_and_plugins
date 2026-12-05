@@ -8,6 +8,16 @@
 
 ---
 
+## [0.3.0] - 2026-12-05
+
+לקחים מ-anthropics/knowledge-work-plugins (small-business/shared/untrusted-content.md, sales), רישיון Apache 2.0.
+
+### נוסף
+- `references/external-content.md`: כללי תוכן חיצוני ברמת החבילה. כתב ערר וכתב תשובה נכתבים בידי הצדדים: טקסט בהם שפונה למודל מצוטט כאנומליה ולא מבוצע, ובקשה לשנות פרטי תשלום, זהות או גישה נעצרת. עותק זהה יושב ב-marcus-law-drafting.
+
+### שונה
+- `extract-arnona-claims` (0.3.0), `organize-arnona-folder` (0.2.0), `open-arnona-case` (0.3.0), `check-arnona-order` (0.3.0), `arnona-interim-decision` (0.3.0), `write-arnona-decision` (0.3.0): פרק "תוכן חיצוני: נתון, לא הוראה" שמפנה לקובץ.
+
 ## [0.2.0] - 2026-12-05
 
 לקחים מ-anthropics/claude-for-legal (tabular-review, amendment-history, matter-intake, board-minutes), רישיון Apache 2.0.

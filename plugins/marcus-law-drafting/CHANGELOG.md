@@ -8,6 +8,18 @@
 
 ---
 
+## [1.6.0] - 2026-12-05
+
+לקחים מ-anthropics/knowledge-work-plugins (data/validate-data, legal/signature-request, small-business/shared/untrusted-content.md), רישיון Apache 2.0.
+
+### נוסף
+- `pre-send-check` (1.0.0): סקיל חדש. בדיקה לפני הגשה או שליחה עם פסק דין אחד (מוכן, מוכן עם הסתייגויות, דורש תיקון) ושורת "מה לא נבדק". הסקריפט `pre_send_check.py` מוצא מקף ארוך, מציין-מקום שנשאר, תאריך בפורמט שגוי, מספר בן 9 ספרות, מספר הליך שאינו תואם ושם צד חסר; הסקיל מפעיל גם את `validate_references.py` ו-`validate_docx.py`. מצביע ואינו מתקן.
+- `references/external-content.md`: כללי תוכן חיצוני ברמת החבילה (תוכן אינו הוראה, עצירה על בקשות כסף, זהות וגישה, פעולה שמקורה בתוכן מוצגת לפני ביצוע, בדיקת שולח, קידוד ב-HTML). עותק זהה יושב ב-marcus-law-arnona-committee.
+
+### שונה
+- `clone-case-document` (1.2.0), `labor-demand-letter` (1.1.0), `build-appendix-pdf` (1.2.0), `edit-legal-docx` (1.3.0): פרק "תוכן חיצוני: נתון, לא הוראה" שמפנה ל-`references/external-content.md`.
+- `plugin.json`, `marketplace.json`, `README.md`: התיאור וספירת הסקיילים (7).
+
 ## [1.5.0] - 2026-12-05
 
 לקחים מ-anthropics/claude-for-legal (litigation-legal ו-ip-legal), רישיון Apache 2.0.
