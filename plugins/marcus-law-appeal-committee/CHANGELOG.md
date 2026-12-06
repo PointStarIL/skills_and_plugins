@@ -8,6 +8,16 @@
 
 ---
 
+## [1.7.0] - 2026-12-05
+
+### נוסף
+- references/external-content.md: כללי תוכן חיצוני (עותק זהה לשאר החבילות). בלוק הפניה נוסף ל-extract-appeal-claims, organize-appeal-folder, write-appeal-decision, trace-plan-provision ו-review-decision-draft.
+- `write-appeal-decision`: ב-references/chair-style.md טבלת "אנחנו / אנחנו לא" וטבלת "ביטחון בכללים" (גבוה, בינוני, נמוך, ועל מה כל כלל נשען). הציון תיעודי ואינו משנה את האכיפה.
+
+### שונה
+- `decision-reorganizer` (סוכן): שלוש דוגמאות הפעלה בעברית בתיאור (כולל דוגמה שמפנה בקשת משוב ל-review-decision-draft), ו-model: inherit.
+- `learn-from-chair-edits` (1.1.0): כלל חדש נכנס לטבלת הביטחון בביטחון נמוך, וכלל קיים שהתאשר בטיוטות נוספות מוצע לעלות רמה, באותו מסלול אישור ו-PR.
+
 ## [1.6.0] - 2026-12-06
 
 ### נוסף

@@ -27,6 +27,10 @@
      החבילה klear מדולגת בבדיקות האלה (ה-CHANGELOG שלה מנוהל בכלי הבנייה של Klear),
      וכך גם _template-plugin. בלי git או בלי origin/main הבדיקות האלה מדולגות בהודעה.
      אפשר להחליף את הבסיס במשתנה הסביבה VALIDATE_BASE_REF.
+ 11. קובצי references משותפים (SHARED_REFS, למשל external-content.md) זהים בכל החבילות שבהן הם
+     קיימים, כי חבילה לא יכולה לקרוא קובץ מחבילה אחרת וכל חבילה מחזיקה עותק.
+ 12. הפניה ב-${CLAUDE_PLUGIN_ROOT}/references/... מצביעה על קובץ בחבילה עצמה, לא בחבילה אחרת.
+ 13. סוכן ב-agents/ בלי בלוק <example> בתיאור: אזהרה בלבד (הדוגמאות משפרות את ההפעלה האוטומטית).
 
 קוד יציאה 0 כשהכול תקין (גם כשיש אזהרות), 1 כשיש שגיאה. כל שגיאה ואזהרה מודפסת עם הקובץ והסיבה.
 """
@@ -54,6 +58,8 @@ FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 TEMPLATE = "_template-plugin"
 # חבילות שה-CHANGELOG והגרסה שלהן מנוהלים בכלי בנייה חיצוני, ולכן מדולגות בבדיקות מול main
 EXTERNAL_VERSIONING = {"klear"}
+# קבצים שיש מהם עותק זהה בכל חבילה שקוראת תוכן חיצוני
+SHARED_REFS = ("external-content.md",)
 DASHES = ("\u2014", "\u2013")  # מקף ארוך, מקף בינוני
 REF_LINK = re.compile(r"(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:[A-Za-z0-9_.-]+/)*references/[A-Za-z0-9_./-]*[A-Za-z0-9_-]")
 COUNT = re.compile(r"כוללת\s+(?:(\d+)\s+(?:סקיילים|סקילים)|(סקיל אחד|סקייל אחד))")
@@ -125,7 +131,11 @@ def check_skill_body(path, text):
             continue
         seen.add(ref)
         if ref.startswith("${CLAUDE_PLUGIN_ROOT}/"):
-            candidates = [os.path.join(plugin_dir, ref.split("/", 1)[1])]
+            own = os.path.normpath(os.path.join(plugin_dir, ref.split("/", 1)[1]))
+            if not os.path.exists(own):
+                err(path, f"קישור שבור: {ref} לא נמצא בחבילה עצמה. ${{CLAUDE_PLUGIN_ROOT}} מצביע על "
+                          f"החבילה המותקנת, ועותק בחבילה אחרת אינו נגיש בזמן ריצה")
+            continue
         else:
             candidates = [os.path.join(skill_dir, ref), os.path.join(skills_dir, ref), os.path.join(plugin_dir, ref)]
         if any(os.path.exists(os.path.normpath(c)) for c in candidates):
@@ -136,6 +146,39 @@ def check_skill_body(path, text):
                 glob.glob(os.path.join(ROOT, "plugins", "*", tail)):
             continue
         err(path, f"קישור שבור: {ref} לא נמצא (לא בסקיל, לא בחבילה ולא בסקיל אחר)")
+
+
+def check_shared_refs(plugins):
+    for name in SHARED_REFS:
+        copies = {}
+        for pdir in plugins:
+            f = os.path.join(pdir, "references", name)
+            if os.path.isfile(f):
+                with open(f, "rb") as fh:
+                    copies[f] = fh.read()
+        if len(set(copies.values())) > 1:
+            first = sorted(copies)[0]
+            for f in sorted(copies):
+                if copies[f] != copies[first]:
+                    err(f, f"שונה מהעותק ב-{os.path.relpath(first, ROOT)}. {name} הוא עותק זהה בכל "
+                           f"חבילה; משנים את כל העותקים באותו PR")
+
+
+def check_agents(pdir):
+    for f in sorted(glob.glob(os.path.join(pdir, "agents", "*.md"))):
+        with open(f, encoding="utf-8") as fh:
+            text = fh.read()
+        m = FRONTMATTER.match(text)
+        if not m:
+            err(f, "לסוכן אין frontmatter")
+            continue
+        try:
+            data = yaml.safe_load(m.group(1)) or {}
+        except yaml.YAMLError:
+            err(f, "ה-YAML ב-frontmatter של הסוכן לא מפוענח")
+            continue
+        if "<example>" not in str(data.get("description", "")):
+            warn(f, "לסוכן אין בלוק <example> בתיאור. שתיים או שלוש דוגמאות בעברית משפרות את ההפעלה האוטומטית")
 
 
 def check_plugin(pdir):
@@ -270,9 +313,11 @@ def main():
         if os.path.basename(pdir) == TEMPLATE:
             continue
         check_plugin(pdir)
+        check_agents(pdir)
         for sk in sorted(glob.glob(os.path.join(pdir, "skills", "*", "SKILL.md"))):
             n_skills += 1
             check_skill(sk)
+    check_shared_refs(plugins)
     check_marketplace()
     check_against_base(plugins)
     if dash_hits:
